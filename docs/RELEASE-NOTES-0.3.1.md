@@ -24,35 +24,24 @@ ACME and APT keep their existing routing. Existing private-destination
 blocking remains in place. No interface, default-route or firewall changes
 are introduced.
 
-## Validation scope
+## Checks on the stable-versioned installer
 
-The imported 0.3.1-rc1 handoff records the offline results below.
-The stable build uses new versioned URLs and SHA-256 pins. Its public
-two-address acceptance and dependency qualification are pending.
+On Ubuntu 26.04.1 amd64, all 161 offline tests passed. Real whiptail 0.52.25
+completed the English and Russian two-address flows at 72×22 with text,
+arrows and Enter. Each fixture called the installer once. The stable wizard
+also handles Ctrl+C at a text prompt. Nine loopback checks with the packaged
+Xray covered TCP and UDP with distinct, identical and system-selected
+addresses, plus ordinary rejection of unsupported settings and destinations.
 
-This candidate is prepared for local and isolated testing. Its GitHub
-download links require publication of matching release assets before use.
-Do not substitute the published 0.3.0 bootstrap: it lacks `--egress-ip`.
+One real installation used a dedicated two-address VPS. The literal README
+command loaded the four candidate release files from private staging and
+verified their SHA-256 chain. Public DNS, signed Ubuntu packages and
+production ACME ran normally. HTTPS returned 200 with a trusted certificate.
+nginx listened on the selected ingress. Saving the existing template through
+the panel API and restarting the test panel retained the egress binding.
+An external macOS Xray client fetched the correct site file over VLESS/XHTTP.
+The phone QR decoded to the exact client connection URI.
 
-- Local unit and wizard regression checks cover distinct/same IPs, DNS
-  mismatch, invalid or inactive addresses, missing routes, legacy state,
-  maintenance preservation and refusal before installation changes.
-- Native whiptail 0.52.25 at 72×22 passed English and Russian two-IP flows
-  with text, arrows and Enter; the synthetic installer ran once per flow.
-- Nine bounded loopback checks with the exact pinned Xray passed: observed
-  TCP/UDP source addresses for distinct, same and legacy routing, preserved
-  private blocking, and no fallback for an unassigned source or IPv6 target.
-  These checks also passed against the generated standalone. Loopback
-  checks do not establish public routing at the VPS provider.
-- Public VPS installation with two assigned IPv4 addresses: **NOT RUN**.
-- Observed public source IP through VLESS: **NOT RUN**.
-- Production ACME, certificate renewal and reboot for this candidate: **NOT RUN**.
-- Runtime dependencies remain byte-for-byte identical to v0.3.0; this is
-  not a dependency update or a new CVE assessment.
-
-For acceptance, use a fresh supported VPS with two provider-assigned
-addresses. Point the domain's single A record at ingress, select a different
-egress, complete one install, and observe the source at a controlled remote
-TCP and UDP receiver through a VLESS client. Confirm that client credentials
-use ingress and that SSH retains its previous route. Check the same-IP and
-one-IP scenarios in isolated tests rather than requesting extra certificates.
+Public TCP and UDP source-address observation at a separate receiver remains
+open. Renewal and reboot were not exercised in this acceptance. Runtime bytes
+match v0.3.0. Qualification of proposed dependency updates is separate.

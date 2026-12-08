@@ -15,8 +15,8 @@ English · [Русский](CHANGELOG.ru.md)
   destination blocking and system network settings.
 - Save the selected egress in state and display the configured ingress/egress
   in status, the installation summary and the private access file.
-- Runtime dependencies are unchanged. Public two-IP VPS acceptance and
-  release publication are pending.
+- Runtime dependencies are unchanged. HTTPS and VLESS passed on a two-address VPS.
+  External TCP/UDP source verification and publication are pending.
 
 ## 0.3.0 — stable release
 

@@ -7,8 +7,8 @@ VLESS over XHTTP or WebSocket, and creates a static website with procedurally
 generated content.
 
 **0.3.1 (local candidate for stable release).** This source adds separate ingress and egress IPv4
-selection on servers with multiple public addresses. It is not a published
-release or a completed VPS acceptance. The download commands below are
+selection on servers with multiple public addresses. An installation on a two-address VPS passed HTTPS and VLESS checks.
+External TCP/UDP source-address verification is pending. The download commands below are
 prepared for `v0.3.1` and work only after its assets are published in
 [GitHub Releases](https://github.com/mountdevhands/3x-ui-sitekit/releases).
 The published stable release remains **0.3.0**, without egress selection.
