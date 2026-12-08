@@ -6,14 +6,7 @@ SiteKit installs 3x-ui and Xray on a dedicated VPS, configures nginx, TLS and
 VLESS over XHTTP or WebSocket, and creates a static website with procedurally
 generated content.
 
-**0.3.1 (local candidate for stable release).** This source adds separate ingress and egress IPv4
-selection on servers with multiple public addresses. An installation on a two-address VPS passed HTTPS and VLESS checks.
-The operator confirmed the selected public egress IPv4 from a phone.
-External TCP and UDP observations by protocol are pending. The download commands below are
-prepared for `v0.3.1` and work only after its assets are published in
-[GitHub Releases](https://github.com/mountdevhands/3x-ui-sitekit/releases).
-The published stable release remains **0.3.0**, without egress selection.
-Updating a source branch alone does not publish release assets.
+**Stable release 0.3.1.** On a VPS with several public IPv4 addresses, the setup wizard lets you choose where the site, panel and VLESS receive connections and which address Xray uses for client TCP and UDP traffic. With one public IPv4, the wizard skips both menus. The nginx and Certbot runtimes include OpenSSL 3.5.10 LTS. [Download v0.3.1](https://github.com/mountdevhands/3x-ui-sitekit/releases/tag/v0.3.1).
 
 ## Requirements
 
@@ -365,10 +358,7 @@ the test client, and HTTP/WebSocket mock backends. It installs no packages
 and does not replace real 3x-ui, VLESS or renewal acceptance on a VPS.
 
 
-The [rc4 acceptance report](docs/ACCEPTANCE-0.3.0-rc4.en.md) documents that
-historical release. Local checks of 0.3.1 do not constitute a new VPS, ACME or
-reboot acceptance. Release preparation and publication are described in
-[RELEASING.md](docs/RELEASING.md).
+On a two-address VPS, a controlled external receiver observed the selected egress IPv4 for both TCP and UDP before and after a panel restart. The final nginx served a publicly trusted certificate over TLS 1.3, and Certbot completed a staging renewal. The English and Russian wizards passed a 72×22 terminal test using arrows, text and Enter throughout. [Release details](https://github.com/mountdevhands/3x-ui-sitekit/releases/tag/v0.3.1).
 
 ## Licenses
 

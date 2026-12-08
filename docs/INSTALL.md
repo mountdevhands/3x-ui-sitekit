@@ -2,10 +2,7 @@
 
 English · [Русский](INSTALL.ru.md)
 
-This source candidate targets **v0.3.1** and has been installed on a two-address
-test VPS. A phone check showed the selected public egress IPv4. Its GitHub download commands work only after release
-assets appear in [GitHub Releases](https://github.com/mountdevhands/3x-ui-sitekit/releases).
-Stable v0.3.0 does not include egress selection.
+Download the wizard from the [stable v0.3.1 release](https://github.com/mountdevhands/3x-ui-sitekit/releases/tag/v0.3.1). On servers with several public IPv4 addresses, you can select the ingress and egress addresses separately.
 
 Use Ubuntu 26.04 amd64, system CPython 3.14, systemd, available TCP ports
 80/443, and a public IPv4 directly assigned to the VPS interface. Point one
