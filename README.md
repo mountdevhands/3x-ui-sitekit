@@ -49,7 +49,7 @@ domain and email in the wizard.
     --output "$sitekit_download/setup.sh" \
     'https://github.com/mountdevhands/3x-ui-sitekit/releases/download/v0.3.1/setup.sh'
   printf '%s  %s\n' \
-    'c2a1ec411b5bfdcbfe7238c77f10098c06f6f18a8c698a1fcb3c5356f3971314' "$sitekit_download/setup.sh" |
+    '8a85fa44f1e280f4b37148b638aa862536063441edf25e16fe68909ddee3cca5' "$sitekit_download/setup.sh" |
     sha256sum --check --strict
   bash "$sitekit_download/setup.sh"
 )
@@ -66,8 +66,7 @@ respective windows. Esc or Cancel closes the wizard before installation.
 
 The pinned wizard installs **0.3.1**, including the saved QR feature. It
 verifies the 0.3.1 bootstrap, which verifies the installer and runtime before
-executing them. The reviewed runtime is byte-for-byte the same dependency
-bundle used by rc4. If Ubuntu enables `resolute-backports`, the wizard asks
+executing them. nginx and Certbot each load a private copy of OpenSSL 3.5.10 LTS. If Ubuntu enables `resolute-backports`, the wizard asks
 whether to back up the source files and disable only that pocket. The final
 confirmation includes the affected entries. [Installation details](docs/INSTALL.md).
 
@@ -213,7 +212,7 @@ SHA-256 is:
 
 <!-- sitekit-release-sha256: installer -->
 ```text
-c15382982fca05ae9eb7340fe5d738bb5ba449404d1f7e0010d70c8a9acf69ae
+ab566a59c273200f8fef23bf57807b703dd931077afa2cdf95a7ab7d62bb2ff1
 ```
 <!-- /sitekit-release-sha256 -->
 
@@ -264,7 +263,7 @@ Download `3x-ui-sitekit-0.3.1.py` and the separate
 `3x-ui-sitekit-0.3.1-linux-amd64.tar.gz`. The runtime SHA-256 is:
 
 ```text
-cb2abb5a45b8eee5d30ad0d4e8de6003b088a943ae8f0c2d32af6fec799e787f
+412fd80c36f6547017fee6e63f0197150a30425c162f75bd1c0228c993e6e288
 ```
 
 Verify the files against a trusted copy of `SHA256SUMS`, save the installer

@@ -36,7 +36,7 @@ standalone SHA-256 is:
 
 <!-- sitekit-release-sha256: installer -->
 ```text
-c15382982fca05ae9eb7340fe5d738bb5ba449404d1f7e0010d70c8a9acf69ae
+ab566a59c273200f8fef23bf57807b703dd931077afa2cdf95a7ab7d62bb2ff1
 ```
 <!-- /sitekit-release-sha256 -->
 
@@ -54,6 +54,6 @@ panel URL, username, password, UUID, database, site or certificate. It
 prints only the saved path. A QR generation failure leaves the previous
 access file unchanged. Use `credentials --qr` for a read-only display.
 
-The 0.3.1 installer reuses the exact approved rc4 dependency runtime. Refreshing
-the access file does not upgrade those dependencies. Their versions and
-security coverage remain governed by the [dated policy](../SECURITY.md).
+New 0.3.1 installations use private OpenSSL 3.5.10 LTS for nginx and Certbot.
+Refreshing credentials on an existing node keeps its installed libraries.
+The [security policy](../SECURITY.md) records the scope and expiry of the package checks.

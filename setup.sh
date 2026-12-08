@@ -3,7 +3,7 @@
 
 readonly SITEKIT_SETUP_REPOSITORY='mountdevhands/3x-ui-sitekit'
 readonly SITEKIT_SETUP_TAG='v0.3.1'
-readonly SITEKIT_SETUP_BOOTSTRAP_SHA256='a0699f7045c6ee69510d02d1d15e50e96d38234220d4e00eceab353ceeee5ad9'
+readonly SITEKIT_SETUP_BOOTSTRAP_SHA256='8fee740cdf19b454630ce12096752f6899b8f2d657d55b3eb27f6078641fb534'
 
 setup_text() {
     if [[ "${setup_lang:-en}" == ru ]]; then printf '%s' "$2"; else printf '%s' "$1"; fi

@@ -1,0 +1,1968 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "3x-ui SiteKit runtime",
+      "bom-ref": "sitekit:runtime",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "412fd80c36f6547017fee6e63f0197150a30425c162f75bd1c0228c993e6e288"
+        }
+      ],
+      "version": "0.3.1"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "name": "x-ui/bin/geoip.dat",
+      "bom-ref": "x-ui/bin/geoip.dat",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a6271d3c96361d96156e6d3f7cf1550ef21b00d2f951deb772f464db91e89ac5"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "x-ui/bin/geosite.dat",
+      "bom-ref": "x-ui/bin/geosite.dat",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e16ee9af893247f9c8b15c5259e5c0a6ae491b85ee351c22f1954e696ebb8997"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "name": "Xray",
+      "bom-ref": "x-ui/bin/xray-linux-amd64",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c088ddac2e8bda6bd629bdef94be96b3bfb4d7c16e9a5c65e4003246e3824f90"
+        }
+      ],
+      "version": "26.10.21",
+      "components": [
+        {
+          "type": "library",
+          "name": "github.com/andybalholm/brotli",
+          "version": "v1.2.7",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:UgafRPGMam5ySHfRkhthMqOFA6IFoeF3D7mWIDLjG5A="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/apernet/quic-go",
+          "version": "v0.61.1-0.20260806010916-184d081eef3e",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:5mgtR5gwIgBKMiGI1QdXldZZ+SNor06Nbu1wCBulQBg="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/ghodss/yaml",
+          "version": "v1.0.1-0.20220118164431-d8423dcdf344",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:Arcl6UOIS/kgO2nW3A65HN+7CMjSDP/gofXL4CZt1V4="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/google/gopacket",
+          "version": "v1.1.19",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:ves8RnFZPGiFnTS0uPQStjwru6uO6h+nlr9j6fL7kF8="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/google/uuid",
+          "version": "v1.6.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/gorilla/websocket",
+          "version": "v1.5.3",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/huin/goupnp",
+          "version": "v1.2.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:uOKW26NG1hsSSbXIZ1IR7XP9Gjd1U8pnLaCMgntmkmY="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/jackpal/go-nat-pmp",
+          "version": "v1.0.2",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:KzKSgb7qkJvOUTqYl9/Hg/me3pWgBmERKrTGD7BdWus="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/juju/ratelimit",
+          "version": "v1.0.2",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:sRxmtRiajbvrcLQT7S+JbqU0ntsb9W2yhSdNN8tWfaI="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/klauspost/compress",
+          "version": "v1.20.3",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:zWNoFqq/lSuYQRim3dUXlXeA0IqwuZGicdG5ZTfY5j4="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/klauspost/cpuid/v2",
+          "version": "v2.4.1",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:I9KxadAkvo+QjtcEE2f2tyfEvmIla/T0m+14PrZNl0U="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/koron/go-ssdp",
+          "version": "v0.0.4",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:1IDwrghSKYM7yLf7XCzbByg2sJ/JcNOZRXS2jczTwz0="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/libp2p/go-nat",
+          "version": "v1.0.1-0.20250821073202-01afc089f138",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:YohuNPT/1k3VcThCQlBZ43PCPWPfMRS1zcxWBF2SLK8="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/libp2p/go-netroute",
+          "version": "v0.2.1",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:V8kVrpD8GK0Riv15/7VN6RbUQ3URNZVosw7H2v9tksU="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/miekg/dns",
+          "version": "v1.1.73",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:uhT8nJxmTrPJYClxVxTCX+CVn6qnzSiybRk72Z6DgrE="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/pelletier/go-toml",
+          "version": "v1.9.5",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:4yBQzkHv+7BHq2PQUZF3Mx0IYxG7LsP222s7Agd3ve8="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/pion/dtls/v3",
+          "version": "v3.1.5",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:9xJtVsHwMYeSjPp5Hh1FTis4DchnQWtnOa5o+6ygqfc="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/pion/logging",
+          "version": "v0.2.4",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:tTew+7cmQ+Mc1pTBLKH2puKsOvhm32dROumOZ655zB8="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/pion/stun/v3",
+          "version": "v3.1.7",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:uRXMTlGLf89WgItGNyZ6aR5jMTX0NBbybXADpQCzn+E="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/pion/transport/v4",
+          "version": "v4.1.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:8S+nF2reM2cJuqC6g78OVy2BBgmbdns+acx3jA97BvQ="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/pires/go-proxyproto",
+          "version": "v0.15.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:dTshmNbFm/D+0+sbrxUuddPOZ5Y0B7c5NhtsBkm6LqI="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/quic-go/qpack",
+          "version": "v0.6.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:g7W+BMYynC1LbYLSqRt8PBg5Tgwxn214ZZR34VIOjz8="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/refraction-networking/utls",
+          "version": "v1.8.3-0.20260301010127-aa6edf4b11af",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:er2acxbi3N1nvEq6HXHUAR1nTWEJmQfqiGR8EVT9rfs="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/robfig/cron/v3",
+          "version": "v3.0.1",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:WdRxkvbJztn8LMz/QEvLN5sBU+xKpSqwwUO1Pjr4qDs="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/vishvananda/netlink",
+          "version": "v1.3.1",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:3AEMt62VKqz90r0tmNhog0r/PpWKmrEShJU0wJW6bV0="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/vishvananda/netns",
+          "version": "v0.0.5",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:DfiHV+j8bA32MFM7bfEunvT8IAqQ/NzSJHtcmW5zdEY="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/wlynxg/anet",
+          "version": "v0.0.5",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:J3VJGi1gvo0JwZ/P1/Yc/8p63SoW98B5dHkYDmpgvvU="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/xtls/reality",
+          "version": "v0.0.0-20261014101318-83f621788ca8",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:RjLnVvlzK4q6zWaSBPNRGsrgx2fbJDeUWffjw574uzs="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/yuin/gopher-lua",
+          "version": "v1.1.2",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:yF/FjE3hD65tBbt0VXLE13HWS9h34fdzJmrWRXwobGA="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "go4.org/netipx",
+          "version": "v0.0.0-20231129151722-fdeea329fbba",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:0b9z3AuHCjxk0x/opv64kcgZLBseWJUpBw5I82+2U4M="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "golang.org/x/crypto",
+          "version": "v0.59.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:xS2jhqYbzNrpvkWP2YTDf4TJwBy3ykR03i8vFDxEc7c="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "golang.org/x/crypto/x509roots/fallback",
+          "version": "v0.0.0-20261020153306-9f2b28d4331a",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:V5oicZXS0oqZx30gY/apgSVD7YvNBfrIOdcMnlelJY4="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "golang.org/x/exp",
+          "version": "v0.0.0-20240506185415-9bf2ced13842",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:vr/HnozRka3pE4EsMEg1lgkXJkTFJCVUX+S/ZT6wYzM="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "golang.org/x/net",
+          "version": "v0.62.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:18ELalfM5+XNRwzM2nYqXsZQ9ByS1uhj2O/U7+5jqRY="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "golang.org/x/sync",
+          "version": "v0.25.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:dJnifr0nMV8/SBnBvdo4eSGGnrc3O4FFx6IqvtLcmRs="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "golang.org/x/sys",
+          "version": "v0.50.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "golang.org/x/text",
+          "version": "v0.44.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:YItdp/mQNGnsmrgpcdA5yQ3bnRxCfo/Tj/iByGW9GGo="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "golang.zx2c4.com/wireguard",
+          "version": "v0.0.0-20250521234502-f333402bd9cb",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:whnFRlWMcXI9d+ZbWg+4sHnLp52d5yiIPUxMBSt4X9A="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "google.golang.org/genproto/googleapis/rpc",
+          "version": "v0.0.0-20260706201446-f0a921348800",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:qEHAMpSaUhtD0p3NbEEI83HwNGFxEwaSJ1G9PLnCBZE="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "google.golang.org/grpc",
+          "version": "v1.84.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:soMyaPJ8pAak5PIQ0DGBUir0XRo2fRoMqhNWMLlLxO0="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "google.golang.org/protobuf",
+          "version": "v1.36.12",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:pJOKDDOyeXErUroCihFAd5LQuwXBSpVnKGrj5o/fwxc="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "gopkg.in/yaml.v2",
+          "version": "v2.4.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:D8xgwECY7CYvx+Y2n4sBz93Jn9JRvxdiyyo8CTfuKaY="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "layeh.com/gopher-luar",
+          "version": "v1.0.11",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:8zJudpKI6HWkoh9eyyNFaTM79PY6CAPcIr6X/KTiliw="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "lukechampine.com/blake3",
+          "version": "v1.4.1",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:I3Smz7gso8w4/TunLKec6K2fn+kyKtDxr/xcQEN84Wg="
+            }
+          ]
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "build-meta",
+          "url": "https://raw.githubusercontent.com/mountdevhands/3x-ui-sitekit/v0.3.1/dependencies/verified/xray-buildinfo.txt",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "3d4edbeaad20bec8d0dae72ce871b6af15e0de052783d926aa72afce2426f4ac"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "x-ui/certbot/SHA256SUMS",
+      "bom-ref": "x-ui/certbot/SHA256SUMS",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "139bfec4e6de2ced22698cc9f194d0d3262600090999230cdcdac6a477ee95f6"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "acme",
+      "bom-ref": "x-ui/certbot/acme-5.10.0-py3-none-any.whl",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "406c2ee832ad7903cba9d300fb53c5f2a66b4fe0793ee0eb8b1a19760db3f71a"
+        }
+      ],
+      "version": "5.10.0"
+    },
+    {
+      "type": "library",
+      "name": "certbot",
+      "bom-ref": "x-ui/certbot/certbot-5.10.0-py3-none-any.whl",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a49bb7773b343e32871964983adb95140b1ef771566c5f090f4b7e3f45900f65"
+        }
+      ],
+      "version": "5.10.0"
+    },
+    {
+      "type": "library",
+      "name": "certifi",
+      "bom-ref": "x-ui/certbot/certifi-2026.11.20-py3-none-any.whl",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f"
+        }
+      ],
+      "version": "2026.11.20"
+    },
+    {
+      "type": "library",
+      "name": "cffi",
+      "bom-ref": "x-ui/certbot/cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96"
+        }
+      ],
+      "version": "2.1.1"
+    },
+    {
+      "type": "library",
+      "name": "charset-normalizer",
+      "bom-ref": "x-ui/certbot/charset_normalizer-3.5.3-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ee9de080e8d6221bbe4ba2667367b1cee0f47a53f60ffc5e431b698cd2f2b214"
+        }
+      ],
+      "version": "3.5.3"
+    },
+    {
+      "type": "library",
+      "name": "ConfigArgParse",
+      "bom-ref": "x-ui/certbot/configargparse-1.10.2-py3-none-any.whl",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "926e28ca8262f066dfeb6585e227a78f01bd3d7f3fb63fad1c8045c5da1401ac"
+        }
+      ],
+      "version": "1.10.2"
+    },
+    {
+      "type": "library",
+      "name": "configobj",
+      "bom-ref": "x-ui/certbot/configobj-5.0.9-py2.py3-none-any.whl",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1ba10c5b6ee16229c79a05047aeda2b55eb4e80d7c7d8ecf17ec1ca600c79882"
+        }
+      ],
+      "version": "5.0.9"
+    },
+    {
+      "type": "library",
+      "name": "cryptography",
+      "bom-ref": "x-ui/certbot/cryptography-50.0.2-cp314-abi3-linux_x86_64.whl",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e8c6114bbcb5d6d59f3b74c5fc557cde06e87304823b7386f23419d99784be23"
+        }
+      ],
+      "version": "50.0.2",
+      "externalReferences": [
+        {
+          "type": "build-meta",
+          "url": "https://raw.githubusercontent.com/mountdevhands/3x-ui-sitekit/v0.3.1/dependencies/cryptography/Cargo.lock",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "98778208027ce05bfff0db88c290f28355eb20e685f0c728775359fb91a1a4c4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "distro",
+      "bom-ref": "x-ui/certbot/distro-1.9.0-py3-none-any.whl",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7bffd925d65168f85027d8da9af6bddab658135b840670a223589bc0c8ef02b2"
+        }
+      ],
+      "version": "1.9.0"
+    },
+    {
+      "type": "library",
+      "name": "idna",
+      "bom-ref": "x-ui/certbot/idna-3.20-py3-none-any.whl",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c"
+        }
+      ],
+      "version": "3.20"
+    },
+    {
+      "type": "library",
+      "name": "josepy",
+      "bom-ref": "x-ui/certbot/josepy-2.3.0-py3-none-any.whl",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "63a17ed5df81b360518d49c3b99f1e86897b318a41ae13333a145e400b5f0e57"
+        }
+      ],
+      "version": "2.3.0"
+    },
+    {
+      "type": "library",
+      "name": "OpenSSL libcrypto.so.3",
+      "bom-ref": "x-ui/certbot/libcrypto.so.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6045869d82a6179a1339bc990dbfcf51db0af180910e7dc67f29892a1f995f8b"
+        }
+      ],
+      "version": "3.5.10"
+    },
+    {
+      "type": "library",
+      "name": "OpenSSL libssl.so.3",
+      "bom-ref": "x-ui/certbot/libssl.so.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b63cc2ca62130ab9364ddeb7db2f3cafd0a92437646e8360a8de6a0a5a698435"
+        }
+      ],
+      "version": "3.5.10"
+    },
+    {
+      "type": "library",
+      "name": "parsedatetime",
+      "bom-ref": "x-ui/certbot/parsedatetime-2.6-py3-none-any.whl",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cb96edd7016872f58479e35879294258c71437195760746faffedb692aef000b"
+        }
+      ],
+      "version": "2.6"
+    },
+    {
+      "type": "library",
+      "name": "pip",
+      "bom-ref": "x-ui/certbot/pip-26.3-py3-none-any.whl",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13"
+        }
+      ],
+      "version": "26.3"
+    },
+    {
+      "type": "library",
+      "name": "pycparser",
+      "bom-ref": "x-ui/certbot/pycparser-3.12-py3-none-any.whl",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e"
+        }
+      ],
+      "version": "3.12"
+    },
+    {
+      "type": "library",
+      "name": "pyOpenSSL",
+      "bom-ref": "x-ui/certbot/pyopenssl-26.4.0-py3-none-any.whl",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f0eb0cb2d581d3ad2b9c489468485e7f2ab6727d08401bcf9d824c3caddf3c1c"
+        }
+      ],
+      "version": "26.4.0"
+    },
+    {
+      "type": "library",
+      "name": "pyRFC3339",
+      "bom-ref": "x-ui/certbot/pyrfc3339-2.1.1-py3-none-any.whl",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4973172cb8b29c14caca7f76e6a52890d9e59ec2722dd5eb29b7fdd9fda2232f"
+        }
+      ],
+      "version": "2.1.1"
+    },
+    {
+      "type": "library",
+      "name": "requests",
+      "bom-ref": "x-ui/certbot/requests-2.34.2-py3-none-any.whl",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0"
+        }
+      ],
+      "version": "2.34.2"
+    },
+    {
+      "type": "file",
+      "name": "x-ui/certbot/requirements.lock",
+      "bom-ref": "x-ui/certbot/requirements.lock",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "44a4de25fcb8ac784534f3bc009b84125d572ec179501045e054138c215d626c"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "urllib3",
+      "bom-ref": "x-ui/certbot/urllib3-2.8.0-py3-none-any.whl",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3"
+        }
+      ],
+      "version": "2.8.0"
+    },
+    {
+      "type": "file",
+      "name": "x-ui/nginx-openssl/SHA256SUMS",
+      "bom-ref": "x-ui/nginx-openssl/SHA256SUMS",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "111a46b1640a138cea6393b7d809c6898fed3942632a7adff719e0918954fb46"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "OpenSSL libcrypto.so.3",
+      "bom-ref": "x-ui/nginx-openssl/libcrypto.so.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6045869d82a6179a1339bc990dbfcf51db0af180910e7dc67f29892a1f995f8b"
+        }
+      ],
+      "version": "3.5.10"
+    },
+    {
+      "type": "library",
+      "name": "OpenSSL libssl.so.3",
+      "bom-ref": "x-ui/nginx-openssl/libssl.so.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b63cc2ca62130ab9364ddeb7db2f3cafd0a92437646e8360a8de6a0a5a698435"
+        }
+      ],
+      "version": "3.5.10"
+    },
+    {
+      "type": "application",
+      "name": "3x-ui",
+      "bom-ref": "x-ui/x-ui",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "752c24d37e9fa196eb53d1cf06774108e659282be45a46ff70bbdacee9f1dcf1"
+        }
+      ],
+      "version": "3.11.0",
+      "components": [
+        {
+          "type": "library",
+          "name": "github.com/Azure/go-ntlmssp",
+          "version": "v0.1.1",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:l+FM/EEMb0U9QZE7mKNEDw5Mu3mFiaa2GKOoTSsNDPw="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/amnezia-vpn/amneziawg-go/v3",
+          "version": "v3.1.20260828",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:D8d8gGvwXcTxUIsE4z6F6vjy4/VZddu95vMNtOygh1c="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/andybalholm/brotli",
+          "version": "v1.2.7",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:UgafRPGMam5ySHfRkhthMqOFA6IFoeF3D7mWIDLjG5A="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/apernet/quic-go",
+          "version": "v0.61.1-0.20260806010916-184d081eef3e",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:5mgtR5gwIgBKMiGI1QdXldZZ+SNor06Nbu1wCBulQBg="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/gabriel-vasile/mimetype",
+          "version": "v1.4.16",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:5izNFuvA37st1dDRAcA7TtmngBmRgiIPDmTtiEvjx1E="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/gin-contrib/gzip",
+          "version": "v1.2.8",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:wDb1thtVsSUe+126xHdgLiWcZqHdWXiBzdZj2yhdUM8="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/gin-contrib/sessions",
+          "version": "v1.1.2",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:utWRqOHT/kbqxxqF/mtutV9wfGLi1+uu5YuvWUhj/Ow="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/gin-contrib/sse",
+          "version": "v1.1.2",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:MU2fgl1RrdYTMcgJLtz2kJF+vPg3xrqaaKfUUU18tCo="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/gin-gonic/gin",
+          "version": "v1.12.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:b3YAbrZtnf8N//yjKeU2+MQsh2mY5htkZidOM7O0wG8="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/go-asn1-ber/asn1-ber",
+          "version": "v1.5.8",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:H9AZkK22UOmfX8J84ubyaZxKJZ3FMHVwn8swoMML7iQ="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/go-ldap/ldap/v3",
+          "version": "v3.4.15",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:eRB4f4Ecn1POL1mO86+uUDlecmyWsdiJwh60bAUS4UY="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/go-playground/locales",
+          "version": "v0.14.2",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:d8UmcrM6Nip0hfGZKLGpAvZH37XB4TS0xzK9B56YNCY="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/go-playground/universal-translator",
+          "version": "v0.18.2",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:LCsMLC9RzmbUMNUPVYD15dmcjwYAJhmX8mPZRW4rAVU="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/go-playground/validator/v10",
+          "version": "v10.30.5",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:YyCXvVShZbs2Sm3Mb53eNOlhRXctSOzW5QJAouCTZL4="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/goccy/go-json",
+          "version": "v0.11.2",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:jdZv93Tt4ioR8yW1CoNsvSxrcZlCXAUU1aZXN7gpXUA="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/goccy/go-yaml",
+          "version": "v1.19.2",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:PmFC1S6h8ljIz6gMRBopkjP1TVT7xuwrButHID66PoM="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/google/btree",
+          "version": "v1.1.3",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:CVpQJjYgC4VbzxeGVHfvZrv1ctoYCAI8vbl07Fcxlyg="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/google/uuid",
+          "version": "v1.6.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/gorilla/context",
+          "version": "v1.1.2",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:WRkNAv2uoa03QNIc1A6u4O7DAGMUVoopZhkiXWA2V1o="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/gorilla/securecookie",
+          "version": "v1.1.2",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:YCIWL56dvtr73r6715mJs5ZvhtnY73hBvEF8kXD8ePA="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/gorilla/sessions",
+          "version": "v1.4.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:kpIYOp/oi6MG/p5PgxApU8srsSw9tuFbt46Lt7auzqQ="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/gorilla/websocket",
+          "version": "v1.5.3",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/grbit/go-json",
+          "version": "v0.11.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:bAbyMdYrYl/OjYsSqLH99N2DyQ291mHy726Mx+sYrnc="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/huin/goupnp",
+          "version": "v1.3.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:UvLUlWDNpoUdYzb2TCn+MuTWtcjXKSza2n6CBdQ0xXc="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/jackc/pgpassfile",
+          "version": "v1.0.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:/6Hmqy13Ss2zCq62VdNG8tM1wchn8zjSGOBJ6icpsIM="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/jackc/pgservicefile",
+          "version": "v0.0.0-20240606120523-5a60cdf6a761",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:iCEnooe7UlwOQYpKFhBabPMi4aNAfoODPEFNiAnClxo="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/jackc/pgx/v5",
+          "version": "v5.11.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:IzBBtyK9AHqf98cctWFifYSci2hgQR/cd56wB4p+ogg="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/jackc/puddle/v2",
+          "version": "v2.2.3",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:f8HoREISb3l5eO9coPgK7U3hKLhWGokOFVcThl5jrao="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/jackpal/go-nat-pmp",
+          "version": "v1.1.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:UInMLPV1VQdP860ggNiz0YxGvJH/bWzxL099y+1EdCs="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/jinzhu/inflection",
+          "version": "v1.0.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:K317FqzuhWc8YvSVlFMCCUb36O/S9MCKRDI7QkRKD/E="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/jinzhu/now",
+          "version": "v1.1.5",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:/o9tlHleP7gOFmsnYNz3RGnqzefHA47wQpKrrdTIwXQ="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/joho/godotenv",
+          "version": "v1.5.1",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:7eLL/+HRGLY0ldzfGMeQkb7vMd0as4CfYvUVzLqw0N0="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/juju/ratelimit",
+          "version": "v1.0.2",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:sRxmtRiajbvrcLQT7S+JbqU0ntsb9W2yhSdNN8tWfaI="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/klauspost/compress",
+          "version": "v1.20.3",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:zWNoFqq/lSuYQRim3dUXlXeA0IqwuZGicdG5ZTfY5j4="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/klauspost/cpuid/v2",
+          "version": "v2.4.1",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:I9KxadAkvo+QjtcEE2f2tyfEvmIla/T0m+14PrZNl0U="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/koron/go-ssdp",
+          "version": "v0.9.1",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:zvxbAAuJftJIZ8Jh8mda+LI7V92hYZf/sKprmOxpxwA="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/leodido/go-urn",
+          "version": "v1.5.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:pLqT2kq1zpHW/1D18QMjMpdtX7cekxqtJJjg5ANyWw0="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/libp2p/go-nat",
+          "version": "v1.0.1-0.20250821073202-01afc089f138",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:YohuNPT/1k3VcThCQlBZ43PCPWPfMRS1zcxWBF2SLK8="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/libp2p/go-netroute",
+          "version": "v0.4.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:sZZx9hyANYUx9PZyqcgE/E1GUG3iEtTZHUEvdtXT7/Q="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/mattn/go-isatty",
+          "version": "v0.0.24",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:tGZZoVgT/KiqK1c8ocVLeDS8BSWMRd47J3Lbz7vsReI="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/mattn/go-sqlite3",
+          "version": "v1.14.52",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:wVbm2Qnf4OXkqhBTSPuCRZDRnxfbVrrmiCEroVdog8U="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/miekg/dns",
+          "version": "v1.1.73",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:uhT8nJxmTrPJYClxVxTCX+CVn6qnzSiybRk72Z6DgrE="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/molecule-man/go-brrr",
+          "version": "v1.3.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:KEGPkUk9PYFw5+Sv/evCOSU5OmMDXCGFqQ9YjRB7GeU="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/mymmrac/telego",
+          "version": "v1.12.1",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:yx1T5pPSNsU3BjLR7jnfY0D4dtL9caH58Y9e8uzjR88="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/nicksnyder/go-i18n/v2",
+          "version": "v2.6.1",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:JDEJraFsQE17Dut9HFDHzCoAWGEQJom5s0TRd17NIEQ="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/op/go-logging",
+          "version": "v0.0.0-20160315200505-970db520ece7",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:lDH9UUVJtmYCjyT0CI4q8xvlXPxeZ0gYCVvWbmPlp88="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/pelletier/go-toml/v2",
+          "version": "v2.4.3",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:GTRvJQutkOSftxIFD5xw9aepkYNuPWmVJpffdDPYVpY="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/pion/dtls/v3",
+          "version": "v3.1.15",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:okWk5LNwU21DfhvG8z4wm45knHVSPEdkihwp6BxfQcc="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/pion/logging",
+          "version": "v0.2.4",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:tTew+7cmQ+Mc1pTBLKH2puKsOvhm32dROumOZ655zB8="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/pion/stun/v3",
+          "version": "v3.1.7",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:uRXMTlGLf89WgItGNyZ6aR5jMTX0NBbybXADpQCzn+E="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/pion/transport/v4",
+          "version": "v4.1.1",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:kEBtbp1sRad0tnkREDNJ3fmop/CR8p/YxXnpFbn9tqo="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/pion/transport/v5",
+          "version": "v5.1.1",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:Sauq8YJqRopgRfIgnpfKpdpKG14g0N4jWlRgpWsEfN8="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/pires/go-proxyproto",
+          "version": "v0.16.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:9KYT/fM3wpjT8bdMEj/7FBcoiUG1KyzEjRYnPu+vz7A="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/quic-go/qpack",
+          "version": "v0.6.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:g7W+BMYynC1LbYLSqRt8PBg5Tgwxn214ZZR34VIOjz8="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/quic-go/quic-go",
+          "version": "v0.64.1",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:BCNTP+6x6++OPKrGST2FR3f1tycx8O3QOA3QQv09g70="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/refraction-networking/utls",
+          "version": "v1.8.3-0.20260301010127-aa6edf4b11af",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:er2acxbi3N1nvEq6HXHUAR1nTWEJmQfqiGR8EVT9rfs="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/robfig/cron/v3",
+          "version": "v3.0.1",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:WdRxkvbJztn8LMz/QEvLN5sBU+xKpSqwwUO1Pjr4qDs="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/shirou/gopsutil/v4",
+          "version": "v4.26.9",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:CaBo/hBFqvlJoLvAQEKdHdf5GD97/MN2ACfyv63+2Ig="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/skip2/go-qrcode",
+          "version": "v0.0.0-20200617195104-da1b6568686e",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:MRM5ITcdelLK2j1vwZ3Je0FKVCfqOLp5zO6trqMLYs0="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/tklauser/go-sysconf",
+          "version": "v0.4.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:7H0uAN+7RkwWRaxhYXDLqa5V3LPrJeV8wmD9dRUgPQU="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/tklauser/numcpus",
+          "version": "v0.12.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:NR85qdvHA9pFse3x3weVZ0r0ST8R6l5RHbZrlRaqob4="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/ugorji/go/codec",
+          "version": "v1.3.2",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:zkEASHHyEClGeURfgNT9PJZVfAbs9oEX9QXggwWNJbc="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/valyala/bytebufferpool",
+          "version": "v1.0.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:GqA5TC/0021Y/b9FG4Oi9Mr3q7XYx6KllzawFIhcdPw="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/valyala/fasthttp",
+          "version": "v1.76.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:QitrT4foDQuqvUnr/hzmQUDbYzV12Zz4vkLOlipU4Cw="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/valyala/fastjson",
+          "version": "v1.6.10",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:/yjJg8jaVQdYR3arGxPE2X5z89xrlhS0eGXdv+ADTh4="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/vishvananda/netlink",
+          "version": "v1.3.1",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:3AEMt62VKqz90r0tmNhog0r/PpWKmrEShJU0wJW6bV0="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/vishvananda/netns",
+          "version": "v0.0.5",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:DfiHV+j8bA32MFM7bfEunvT8IAqQ/NzSJHtcmW5zdEY="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/wlynxg/anet",
+          "version": "v0.0.5",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:J3VJGi1gvo0JwZ/P1/Yc/8p63SoW98B5dHkYDmpgvvU="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/xlzd/gotp",
+          "version": "v0.1.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:37blvlKCh38s+fkem+fFh7sMnceltoIEBYTVXyoa5Po="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/xtls/reality",
+          "version": "v0.0.0-20261014101318-83f621788ca8",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:RjLnVvlzK4q6zWaSBPNRGsrgx2fbJDeUWffjw574uzs="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/xtls/xray-core",
+          "version": "v1.260327.1-0.20261021115930-1b1647cd9ddf",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:Eqz6sj4Up2NtymyVY2UtXNpHZqJGrMwKsXnGOySyUNI="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/yuin/gopher-lua",
+          "version": "v1.1.2",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:yF/FjE3hD65tBbt0VXLE13HWS9h34fdzJmrWRXwobGA="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "go.mongodb.org/mongo-driver/v2",
+          "version": "v2.9.2",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:OCAdjI37pC/SVxucz/9CM8zD4jCdegtsY5QcKzYFCgE="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "go.uber.org/atomic",
+          "version": "v1.12.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:BvcXdFKuviU4fTL/f+SxdQ5qJX/Jix8pAkgdUcb3XOE="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "go4.org/netipx",
+          "version": "v0.0.0-20260823151212-3075585bcbeb",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:XBM4hvfwGAttkkiTIFfeigdfcL1xIfdKXqFdgiHGtDs="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "golang.org/x/crypto",
+          "version": "v0.59.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:xS2jhqYbzNrpvkWP2YTDf4TJwBy3ykR03i8vFDxEc7c="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "golang.org/x/crypto/x509roots/fallback",
+          "version": "v0.0.0-20261020153306-9f2b28d4331a",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:V5oicZXS0oqZx30gY/apgSVD7YvNBfrIOdcMnlelJY4="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "golang.org/x/exp",
+          "version": "v0.0.0-20261014143641-f0251eb4aa3e",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:HgI6W1OolKK6tcV74is+rl9SMT0njsHlp0TbQiGXI/A="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "golang.org/x/net",
+          "version": "v0.62.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:18ELalfM5+XNRwzM2nYqXsZQ9ByS1uhj2O/U7+5jqRY="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "golang.org/x/sync",
+          "version": "v0.25.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:dJnifr0nMV8/SBnBvdo4eSGGnrc3O4FFx6IqvtLcmRs="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "golang.org/x/sys",
+          "version": "v0.50.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "golang.org/x/text",
+          "version": "v0.44.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:YItdp/mQNGnsmrgpcdA5yQ3bnRxCfo/Tj/iByGW9GGo="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "golang.org/x/time",
+          "version": "v0.16.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:vMb6ptszcQMkcwiRTAuNNU50gom6++Q/6gY2hDM6VDE="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "golang.zx2c4.com/wireguard",
+          "version": "v0.0.0-20261006164505-2631ce99a06f",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:gJI6OVshWW0mvGyTVmW8mJoaw2OM69wVCeZkwpX+Jdc="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "google.golang.org/genproto/googleapis/rpc",
+          "version": "v0.0.0-20261019180522-ce908d29299b",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:6WNWHZk91dp4gZ25642OALkuG1UVNZbwENJD19DnB8k="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "google.golang.org/grpc",
+          "version": "v1.86.0-dev",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:FLq7hcApuJeJ70J9+k0FvmXsNCwS8B2/MeAfYdy3GHY="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "google.golang.org/protobuf",
+          "version": "v1.36.12",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:pJOKDDOyeXErUroCihFAd5LQuwXBSpVnKGrj5o/fwxc="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "gopkg.in/natefinch/lumberjack.v2",
+          "version": "v2.2.1",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:bBRl1b0OH9s/DuPhuXpNl+VtCaJXFZ5/uEFST95x9zc="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "gorm.io/driver/postgres",
+          "version": "v1.6.3",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:bAn6O2pUa8LtpWEvL5NFU4+52Tfx8Ut7IVaIacCLcI0="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "gorm.io/driver/sqlite",
+          "version": "v1.6.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:WHRRrIiulaPiPFmDcod6prc4l2VGVWHz80KspNsxSfQ="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "gorm.io/gorm",
+          "version": "v1.31.2",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:3o8FXNo9v9S858gil+3LlZA1LkCOzgb4g5BL64FgaCo="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "gvisor.dev/gvisor",
+          "version": "v0.0.0-20260122175437-89a5d21be8f0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:Lk6hARj5UPY47dBep70OD/TIMwikJ5fGUGX0Rm3Xigk="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "layeh.com/gopher-luar",
+          "version": "v1.0.11",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:8zJudpKI6HWkoh9eyyNFaTM79PY6CAPcIr6X/KTiliw="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "lukechampine.com/blake3",
+          "version": "v1.4.1",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:I3Smz7gso8w4/TunLKec6K2fn+kyKtDxr/xcQEN84Wg="
+            }
+          ]
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "build-meta",
+          "url": "https://raw.githubusercontent.com/mountdevhands/3x-ui-sitekit/v0.3.1/dependencies/verified/panel-buildinfo.txt",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "67f973a9af618f8b2421f2cbad6c0d5d079b487234a5d922fe67062d9ccb0cf9"
+            }
+          ]
+        },
+        {
+          "type": "build-meta",
+          "url": "https://raw.githubusercontent.com/mountdevhands/3x-ui-sitekit/v0.3.1/dependencies/panel/package-lock.json",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "5d3c9140812cd4d72fb4aa3ea721c193b824280cba26b8bac9e9f2f0ae0d0fd7"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "sitekit:runtime",
+      "dependsOn": [
+        "x-ui/bin/geoip.dat",
+        "x-ui/bin/geosite.dat",
+        "x-ui/bin/xray-linux-amd64",
+        "x-ui/certbot/SHA256SUMS",
+        "x-ui/certbot/acme-5.10.0-py3-none-any.whl",
+        "x-ui/certbot/certbot-5.10.0-py3-none-any.whl",
+        "x-ui/certbot/certifi-2026.11.20-py3-none-any.whl",
+        "x-ui/certbot/cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "x-ui/certbot/charset_normalizer-3.5.3-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+        "x-ui/certbot/configargparse-1.10.2-py3-none-any.whl",
+        "x-ui/certbot/configobj-5.0.9-py2.py3-none-any.whl",
+        "x-ui/certbot/cryptography-50.0.2-cp314-abi3-linux_x86_64.whl",
+        "x-ui/certbot/distro-1.9.0-py3-none-any.whl",
+        "x-ui/certbot/idna-3.20-py3-none-any.whl",
+        "x-ui/certbot/josepy-2.3.0-py3-none-any.whl",
+        "x-ui/certbot/libcrypto.so.3",
+        "x-ui/certbot/libssl.so.3",
+        "x-ui/certbot/parsedatetime-2.6-py3-none-any.whl",
+        "x-ui/certbot/pip-26.3-py3-none-any.whl",
+        "x-ui/certbot/pycparser-3.12-py3-none-any.whl",
+        "x-ui/certbot/pyopenssl-26.4.0-py3-none-any.whl",
+        "x-ui/certbot/pyrfc3339-2.1.1-py3-none-any.whl",
+        "x-ui/certbot/requests-2.34.2-py3-none-any.whl",
+        "x-ui/certbot/requirements.lock",
+        "x-ui/certbot/urllib3-2.8.0-py3-none-any.whl",
+        "x-ui/nginx-openssl/SHA256SUMS",
+        "x-ui/nginx-openssl/libcrypto.so.3",
+        "x-ui/nginx-openssl/libssl.so.3",
+        "x-ui/x-ui"
+      ]
+    }
+  ]
+}

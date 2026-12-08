@@ -24,7 +24,33 @@ ACME and APT keep their existing routing. Existing private-destination
 blocking remains in place. No interface, default-route or firewall changes
 are introduced.
 
-## Checks on the stable-versioned installer
+## TLS runtime
+
+Each private copy of OpenSSL for nginx and Certbot is built from the signed
+3.5.10 LTS release archive. The runtime keeps Certbot/ACME 5.10.0,
+cryptography 50.0.2, pyOpenSSL 26.4.0, 3x-ui 3.11.0 and Xray 26.10.21.
+See `dependencies/REBUILD.txt` for the recipe and `dependencies/verified/runtime.cdx.json`
+for the file and wheel inventory.
+
+The two clean builds produced identical distribution libraries. Compared
+with v0.3.0, four library files and their two checksum manifests changed.
+The other 23 regular files are byte-identical. Both copies use libcrypto
+`6045869d82a6179a1339bc990dbfcf51db0af180910e7dc67f29892a1f995f8b`
+and libssl `b63cc2ca62130ab9364ddeb7db2f3cafd0a92437646e8360a8de6a0a5a698435`.
+
+Separate SQLite copy tests passed migration, panel save/restart, TCP/UDP and
+rollback for 3x-ui 3.12.0 with Xray 26.11.9. The upstream Xray binary uses
+Go 1.27.3. This release keeps the previous pair built with Go 1.27.4.
+
+In an isolated Ubuntu 26.04.1 amd64 stage, nginx 1.28.3-2ubuntu1.14 and
+Certbot loaded their respective libraries. Process mappings matched each
+expected path, device and inode. TLS 1.3 with certificate validation returned
+HTTP 200. CPython 3.14.4 and cryptography reported the release dated
+1 December 2026. All 5,873 previous libcrypto and 603 libssl versioned
+exports were present. The offline wheel installation, pip check and Certbot
+plugins passed. An empty renewal inventory exercised the CLI only.
+
+## Prior acceptance with the v0.3.0 runtime
 
 On Ubuntu 26.04.1 amd64, all 161 offline tests passed. Real whiptail 0.52.25
 completed the English and Russian two-address flows at 72×22 with text,
@@ -44,5 +70,4 @@ The phone QR decoded to the exact client connection URI. After connecting
 from a phone, the operator reported seeing the selected public egress IPv4.
 
 The phone check did not identify its transport protocol. Separate observations
-of the TCP and UDP source addresses at a controlled external receiver remain open. Renewal and reboot were not exercised in this acceptance. Runtime bytes
-match v0.3.0. Qualification of proposed dependency updates is separate.
+of the TCP and UDP source addresses at a controlled external receiver remain open. Renewal and reboot were not exercised in this acceptance. These results apply to the first-phase installation.

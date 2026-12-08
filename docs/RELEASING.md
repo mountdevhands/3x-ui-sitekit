@@ -11,17 +11,10 @@ refer to the same version and exact hashes before those assets are published.
 
 - A reviewed source checkout with `APP_VERSION = "0.3.1"` in
   `src/installer_core.py`.
-- The exact rc4 runtime archive, SHA-256
-  `cb2abb5a45b8eee5d30ad0d4e8de6003b088a943ae8f0c2d32af6fec799e787f`.
-- The dependency source archives from the full rc4 source release, under their
-  original `dependencies/...` paths. Their six hashes are listed in
-  `dependencies/SOURCE-ARCHIVES.sha256`.
-- Release notes describing changes and the checks actually performed.
-
-The 0.3.1 runtime asset reuses the verified rc4 bytes. The internal approved
-runtime identity and dated security policy therefore remain unchanged.
-This is an installer and wizard update, not a claim that every dependency
-has been rebuilt or reviewed against newer advisories.
+- The rebuilt 0.3.1 runtime and six dependency source archives listed in
+  `dependencies/SOURCE-ARCHIVES.sha256`. Reproduce the two OpenSSL libraries,
+  both manifests and the archive as described in [REBUILD.txt](../dependencies/REBUILD.txt).
+- Release notes and qualification evidence for the exact artifacts.
 
 ## Build the complete release
 
@@ -30,8 +23,8 @@ and a new output directory:
 
 ```bash
 python3 -B tools/package_release.py \
-  --runtime /path/to/3x-ui-sitekit-0.3.0-rc4-linux-amd64.tar.gz \
-  --source-archives-dir /path/to/extracted-rc4-source-root \
+  --runtime /path/to/3x-ui-sitekit-0.3.1-linux-amd64.tar.gz \
+  --source-archives-dir /path/to/dependency-source-root \
   --output /path/to/3x-ui-sitekit-0.3.1-release \
   --notes docs/RELEASE-NOTES-0.3.1.md \
   --sync-source

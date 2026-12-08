@@ -49,7 +49,7 @@ Certbot lineages. `check` не заменяет дополнительные п�
     --output "$sitekit_download/setup.sh" \
     'https://github.com/mountdevhands/3x-ui-sitekit/releases/download/v0.3.1/setup.sh'
   printf '%s  %s\n' \
-    'c2a1ec411b5bfdcbfe7238c77f10098c06f6f18a8c698a1fcb3c5356f3971314' "$sitekit_download/setup.sh" |
+    '8a85fa44f1e280f4b37148b638aa862536063441edf25e16fe68909ddee3cca5' "$sitekit_download/setup.sh" |
     sha256sum --check --strict
   bash "$sitekit_download/setup.sh"
 )
@@ -65,8 +65,8 @@ Certbot lineages. `check` не заменяет дополнительные п�
 закрывают мастер до начала установки.
 
 Мастер устанавливает **0.3.1**, включая сохранение QR. Он сверяет загрузчик
-0.3.1, а тот проверяет установщик и runtime перед исполнением. Проверенный
-runtime побайтно совпадает с комплектом зависимостей rc4. Если в Ubuntu
+0.3.1, а тот проверяет установщик и runtime перед исполнением. nginx и Certbot
+загружают отдельные копии OpenSSL 3.5.10 LTS. Если в Ubuntu
 активен `resolute-backports`, мастер предложит сохранить исходные файлы и
 отключить только этот pocket. Затронутые записи видны в итоговой сводке.
 [Подробности установки](docs/INSTALL.ru.md).
@@ -213,7 +213,7 @@ SHA-256 установщика 0.3.1:
 
 <!-- sitekit-release-sha256: installer -->
 ```text
-c15382982fca05ae9eb7340fe5d738bb5ba449404d1f7e0010d70c8a9acf69ae
+ab566a59c273200f8fef23bf57807b703dd931077afa2cdf95a7ab7d62bb2ff1
 ```
 <!-- /sitekit-release-sha256 -->
 
@@ -265,7 +265,7 @@ sudo python3 /root/https-node.py credentials --qr
 файлом поставки. SHA-256 runtime приведён ниже.
 
 ```text
-cb2abb5a45b8eee5d30ad0d4e8de6003b088a943ae8f0c2d32af6fec799e787f
+412fd80c36f6547017fee6e63f0197150a30425c162f75bd1c0228c993e6e288
 ```
 
 Сверьте загруженные файлы с доверенной копией `SHA256SUMS`, сохраните

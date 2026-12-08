@@ -15,8 +15,9 @@ English · [Русский](CHANGELOG.ru.md)
   destination blocking and system network settings.
 - Save the selected egress in state and display the configured ingress/egress
   in status, the installation summary and the private access file.
-- Runtime dependencies are unchanged. HTTPS and VLESS passed on a two-address VPS.
-  A phone check showed the selected public egress IPv4.
+- Rebuild the private OpenSSL libraries for nginx and Certbot from the signed
+  3.5.10 LTS source archive. Keep the existing Python wheels and rebuilt
+  3x-ui 3.11.0 / Xray 26.10.21. The earlier two-address phone test used the previous TLS runtime.
 
 ## 0.3.0 — stable release
 

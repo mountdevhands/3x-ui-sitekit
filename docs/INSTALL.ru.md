@@ -106,7 +106,7 @@ cat /root/https-node-access.txt
     --output "$sitekit_download/install.sh" \
     'https://github.com/mountdevhands/3x-ui-sitekit/releases/download/v0.3.1/install.sh'
   printf '%s  %s\n' \
-    'a0699f7045c6ee69510d02d1d15e50e96d38234220d4e00eceab353ceeee5ad9' "$sitekit_download/install.sh" |
+    '8fee740cdf19b454630ce12096752f6899b8f2d657d55b3eb27f6078641fb534' "$sitekit_download/install.sh" |
     sha256sum --check --strict
   sudo bash "$sitekit_download/install.sh" \
     --repository mountdevhands/3x-ui-sitekit \

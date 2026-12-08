@@ -39,7 +39,7 @@ import uuid
 from pathlib import Path
 
 from rendering import SITE_THEMES, generate_site_profile, normalize_panel_access, render_generated_site, render_nginx, render_site, validate_domain, validate_ipv4
-from security_policy import SECURITY_APPROVED_BUNDLE, SECURITY_CERTBOT_MANIFEST_SHA256, evaluate_packages, evaluate_pinned_release, verify_policy_freshness
+from security_policy import SECURITY_APPROVED_BUNDLE, SECURITY_CERTBOT_MANIFEST_SHA256, SECURITY_RC4_BUNDLE, certbot_manifest_digest, evaluate_packages, evaluate_pinned_release, verify_policy_freshness
 from certbot_runtime import CERTBOT_LIBRARIES, install_certbot_runtime, verify_certbot_payload
 from apt_sources import APT_BACKPORTS, apt_source_enabled, apt_source_paths, apt_source_records, without_apt_backports
 
@@ -54,10 +54,15 @@ NGINX_SERVICE = "https-node-nginx.service"
 CERTBOT_SERVICE = "https-node-certbot.service"
 CERTBOT_TIMER = "https-node-certbot.timer"
 NGINX_OPENSSL_SHA256 = {
+    "libssl.so.3": "b63cc2ca62130ab9364ddeb7db2f3cafd0a92437646e8360a8de6a0a5a698435",
+    "libcrypto.so.3": "6045869d82a6179a1339bc990dbfcf51db0af180910e7dc67f29892a1f995f8b",
+}
+NGINX_OPENSSL_COMMIT = "938b2b47eb2a7c2d12fd0f23aa14b560249883ca"
+RC4_NGINX_OPENSSL_SHA256 = {
     "libssl.so.3": "8712ef346d30f30e4dcde34baa940a204f01fb1aa7f344e4a13201e9f91a2151",
     "libcrypto.so.3": "6097d4e32bccd08541bca97868687e5edb7c71f46b73cedbcffc4c30dadbc159",
 }
-NGINX_OPENSSL_COMMIT = "20d13b0afd31c8ce269dd16465fb2d9c7fb07db7"
+RC4_NGINX_OPENSSL_COMMIT = "20d13b0afd31c8ce269dd16465fb2d9c7fb07db7"
 ETC = Path("/etc/https-node")
 STATE_FILE = ETC / "state.json"
 OPT = Path("/opt/https-node")
@@ -173,17 +178,19 @@ def verify_digest(path, expected):
     return digest.hexdigest()
 
 
-def verify_nginx_openssl(directory):
+def verify_nginx_openssl(directory, expected_hashes=None):
     """Authenticate the private nginx libraries independently of Certbot."""
+    if expected_hashes is None:
+        expected_hashes = NGINX_OPENSSL_SHA256
     if directory.is_symlink() or not directory.is_dir():
         raise NodeError("The nginx OpenSSL component is missing.")
-    expected = "".join(f"{value}  {name}\n" for name, value in sorted(NGINX_OPENSSL_SHA256.items()))
-    if {path.name for path in directory.iterdir()} != {*NGINX_OPENSSL_SHA256, "SHA256SUMS"}:
+    expected = "".join(f"{value}  {name}\n" for name, value in sorted(expected_hashes.items()))
+    if {path.name for path in directory.iterdir()} != {*expected_hashes, "SHA256SUMS"}:
         raise NodeError("Unexpected nginx OpenSSL payload contents.")
     manifest = directory / "SHA256SUMS"
     if manifest.is_symlink() or not manifest.is_file() or manifest.read_text(encoding="ascii") != expected:
         raise NodeError("The nginx OpenSSL manifest does not match the reviewed component.")
-    for name, expected_hash in NGINX_OPENSSL_SHA256.items():
+    for name, expected_hash in expected_hashes.items():
         library = directory / name
         if library.is_symlink() or not library.is_file():
             raise NodeError("Expected a regular nginx OpenSSL library.")
@@ -252,12 +259,19 @@ def verify_running_nginx_openssl(state):
     if state.get("nginx_openssl") != "managed":
         raise NodeError("No reviewed nginx OpenSSL runtime is recorded.")
     libraries = OPT / "nginx-openssl/lib"
-    verify_nginx_openssl(libraries)
+    identity = (state.get("release_version"), state.get("release_sha256"))
+    if identity == SECURITY_APPROVED_BUNDLE:
+        commit, hashes = NGINX_OPENSSL_COMMIT, NGINX_OPENSSL_SHA256
+    elif identity == SECURITY_RC4_BUNDLE:
+        commit, hashes = RC4_NGINX_OPENSSL_COMMIT, RC4_NGINX_OPENSSL_SHA256
+    else:
+        raise NodeError("No reviewed nginx libraries for this runtime identity.")
+    verify_nginx_openssl(libraries, hashes)
     pid = managed_nginx_pid()
     verify_nginx_openssl_maps((Path("/proc") / str(pid) / "maps").read_text(), libraries)
     if managed_nginx_pid() != pid:
         raise NodeError("nginx master changed during OpenSSL verification.")
-    return {"commit": NGINX_OPENSSL_COMMIT, "sha256": NGINX_OPENSSL_SHA256}
+    return {"commit": commit, "sha256": hashes}
 
 
 def extract_release(archive, destination):
@@ -683,9 +697,7 @@ def audit_managed_certbot(state):
                                 "Runtime security policy")
         runtime = OPT / "certbot"
         manifest = runtime / "payload.sha256"
-        if not SECURITY_CERTBOT_MANIFEST_SHA256:
-            raise NodeError("No exact Certbot manifest has been approved.")
-        verify_digest(manifest, SECURITY_CERTBOT_MANIFEST_SHA256)
+        verify_digest(manifest, certbot_manifest_digest(state["release_version"], state["release_sha256"]))
         files = dict(line.split()[::-1] for line in manifest.read_text(encoding="ascii").splitlines())
         for name in CERTBOT_LIBRARIES:
             verify_digest(runtime / "lib" / name, files[name])

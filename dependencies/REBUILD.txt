@@ -1,3 +1,36 @@
+3x-ui SiteKit 0.3.1 TLS runtime
+
+The two private OpenSSL copies use the same pair of ELF objects. Source:
+https://github.com/openssl/openssl/releases/tag/openssl-3.5.10
+Commit 938b2b47eb2a7c2d12fd0f23aa14b560249883ca.
+Archive sha256 809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03.
+The OpenSSL Foundation lists its primary key at https://openssl-library.org/source/
+(B146647E45A7B33947AB226B2A2C87D161692D40). Obtain its keyring independently
+from https://openssl-library.org/source/pubkeys.asc. Verify the detached
+signature, prior key certification and checksum before building (GnuPG + GNU sha256sum):
+
+  sh dependencies/openssl/verify-3.5.10.sh /path/to/openssl-3.5.10.tar.gz /path/to/pubkeys.asc
+
+The qualification build used macOS 27.0.1 arm64, Perl 5.34.1, GNU Make 3.81 and the official
+zig-aarch64-macos-0.17.1.tar.xz toolchain from https://ziglang.org/download/
+(SHA-256 75f1bc7a1e9852f17ec9a0c1895f767c4ec56d46bc8a834920eece1d0359dd8d).
+Build in a fresh directory, using absolute input and output paths:
+
+  sh dependencies/openssl/build-3.5.10.sh /path/to/openssl-3.5.10.tar.gz /path/to/zig-dir /path/to/build
+  sh dependencies/openssl/stage-libraries.sh /path/to/zig-dir /path/to/build /path/to/release-libs
+  python3 dependencies/openssl/repack-3.5.10.py /path/to/v0.3.0-runtime.tar.gz /path/to/release-libs /path/to/runtime.tar.gz
+  python3 dependencies/openssl/runtime-sbom.py /path/to/runtime.tar.gz /path/to/runtime.cdx.json
+
+The repacker verifies the baseline digest, replaces both copies of libssl and
+libcrypto, and updates their manifests. It preserves the wheelhouse and the
+reviewed Go binaries. Python 3.14.4 and zlib 1.2.12 were used for packaging.
+See dependencies/verified/runtime.cdx.json for wheel versions and all regular
+files in the runtime. panel-buildinfo.txt and xray-buildinfo.txt inventory
+linked Go modules. The panel package-lock.json and cryptography Cargo.lock
+record build dependencies separately. The Ubuntu nginx executable comes from APT.
+
+Historical baseline recipe follows.
+
 3x-ui SiteKit 0.3.0-rc4 dependency provenance and build recipe
 2026-11-23, Linux amd64 target, Ubuntu 26.04 and CPython 3.14 for Certbot.
 

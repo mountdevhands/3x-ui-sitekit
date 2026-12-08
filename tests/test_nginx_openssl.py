@@ -55,6 +55,20 @@ class NginxOpenSSLTests(unittest.TestCase):
             library.unlink()
             self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
 
+    def test_audit_uses_release_specific_library_hashes(self):
+        with mock.patch.object(core, "verify_nginx_openssl") as verify, \
+                mock.patch.object(core, "managed_nginx_pid", return_value=os.getpid()), \
+                mock.patch.object(Path, "read_text", return_value=""), \
+                mock.patch.object(core, "verify_nginx_openssl_maps"):
+            for identity, hashes in [(core.SECURITY_APPROVED_BUNDLE, core.NGINX_OPENSSL_SHA256),
+                                     (core.SECURITY_RC4_BUNDLE, core.RC4_NGINX_OPENSSL_SHA256)]:
+                state = {"nginx_openssl": "managed", "release_version": identity[0], "release_sha256": identity[1]}
+                self.assertEqual(core.verify_running_nginx_openssl(state)["sha256"], hashes)
+                verify.assert_called_with(core.OPT / "nginx-openssl/lib", hashes)
+            state["release_sha256"] = "0" * 64
+            with self.assertRaises(core.NodeError):
+                core.verify_running_nginx_openssl(state)
+
     def test_loader_fallback_and_stale_inode_are_rejected(self):
         with tempfile.TemporaryDirectory() as scratch:
             libs = Path(scratch)

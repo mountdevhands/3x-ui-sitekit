@@ -22,7 +22,7 @@
     --retry-max-time 90 --output "$sitekit_download/https-node.py" \
     'https://github.com/mountdevhands/3x-ui-sitekit/releases/download/v0.3.1/3x-ui-sitekit-0.3.1.py'
   printf '%s  %s\n' \
-    c15382982fca05ae9eb7340fe5d738bb5ba449404d1f7e0010d70c8a9acf69ae \
+    ab566a59c273200f8fef23bf57807b703dd931077afa2cdf95a7ab7d62bb2ff1 \
     "$sitekit_download/https-node.py" | sha256sum --check --strict
   sudo install -m 0700 "$sitekit_download/https-node.py" /root/https-node.py
 )

@@ -28,6 +28,12 @@ checked for every known CVE.
 
 ## OpenSSL used by nginx and Certbot
 
+For new 0.3.1 installations, nginx and Certbot each use the final OpenSSL
+3.5.10 LTS libraries from the signed upstream archive. The archive verification
+recipe, signer fingerprint and source checksum are in [REBUILD.txt](dependencies/REBUILD.txt).
+Certbot/ACME 5.10.0, cryptography 50.0.2 and pyOpenSSL 26.4.0 use the existing
+pinned wheels. Previously installed runtimes are audited against their own manifest.
+
 RC4 includes the eight CVE fixes from the OpenSSL advisories of 10 and
 17 November 2026 at pinned commit `20d13b0` on the `openssl-3.5` branch.
 Exact fix commits and source hashes are recorded in `dependencies/`.

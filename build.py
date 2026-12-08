@@ -25,7 +25,7 @@ render = render.replace("from site_art import render_site_illustration, render_s
 render = render.replace("from artifact_sites import ARTIFACT_THEMES, generate_artifact_profile, render_artifact_site\n", "")
 core = core.replace("from __future__ import annotations\n", "")
 core = core.replace("from rendering import SITE_THEMES, generate_site_profile, normalize_panel_access, render_generated_site, render_nginx, render_site, validate_domain, validate_ipv4\n", "")
-core = core.replace("from security_policy import SECURITY_APPROVED_BUNDLE, SECURITY_CERTBOT_MANIFEST_SHA256, evaluate_packages, evaluate_pinned_release, verify_policy_freshness\n", "")
+core = core.replace("from security_policy import SECURITY_APPROVED_BUNDLE, SECURITY_CERTBOT_MANIFEST_SHA256, SECURITY_RC4_BUNDLE, certbot_manifest_digest, evaluate_packages, evaluate_pinned_release, verify_policy_freshness\n", "")
 core = core.replace("from certbot_runtime import CERTBOT_LIBRARIES, install_certbot_runtime, verify_certbot_payload\n", "")
 core = core.replace("from apt_sources import APT_BACKPORTS, apt_source_enabled, apt_source_paths, apt_source_records, without_apt_backports\n", "")
 version = re.search(r'^APP_VERSION = "([^"\n]+)"$', core, re.M).group(1)
