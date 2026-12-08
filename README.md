@@ -6,7 +6,7 @@ SiteKit installs 3x-ui and Xray on a dedicated VPS, configures nginx, TLS and
 VLESS over XHTTP or WebSocket, and creates a static website with procedurally
 generated content.
 
-**Stable release 0.3.1.** On a VPS with several public IPv4 addresses, the setup wizard lets you choose where the site, panel and VLESS receive connections and which address Xray uses for client TCP and UDP traffic. With one public IPv4, the wizard skips both menus. The nginx and Certbot runtimes include OpenSSL 3.5.10 LTS. [Download v0.3.1](https://github.com/mountdevhands/3x-ui-sitekit/releases/tag/v0.3.1).
+**Stable release 0.3.2.** On a VPS with several public IPv4 addresses, the setup wizard lets you choose where the site, panel and VLESS receive connections and which address Xray uses for client TCP and UDP traffic. Each IPv4 appears once per row. With one public IPv4, the wizard skips both menus. The nginx and Certbot runtimes include OpenSSL 3.5.10 LTS. [Download v0.3.2](https://github.com/mountdevhands/3x-ui-sitekit/releases/tag/v0.3.2).
 
 ## Requirements
 
@@ -40,9 +40,9 @@ domain and email in the wizard.
     --proto '=https' --proto-redir '=https' \
     --connect-timeout 10 --max-time 60 --retry 2 --retry-max-time 90 \
     --output "$sitekit_download/setup.sh" \
-    'https://github.com/mountdevhands/3x-ui-sitekit/releases/download/v0.3.1/setup.sh'
+    'https://github.com/mountdevhands/3x-ui-sitekit/releases/download/v0.3.2/setup.sh'
   printf '%s  %s\n' \
-    '8a85fa44f1e280f4b37148b638aa862536063441edf25e16fe68909ddee3cca5' "$sitekit_download/setup.sh" |
+    '374e92ae764521e01b8235a6f28783d9ea0b247754975b40d5dff7c32f3e3fd1' "$sitekit_download/setup.sh" |
     sha256sum --check --strict
   bash "$sitekit_download/setup.sh"
 )
@@ -57,8 +57,8 @@ Type directly in fields, use the arrow keys to choose an item, and press
 Enter to continue. Next, Yes and Install are the default actions in their
 respective windows. Esc or Cancel closes the wizard before installation.
 
-The pinned wizard installs **0.3.1**, including the saved QR feature. It
-verifies the 0.3.1 bootstrap, which verifies the installer and runtime before
+The pinned wizard installs **0.3.2**, including the saved QR feature. It
+verifies the 0.3.2 bootstrap, which verifies the installer and runtime before
 executing them. nginx and Certbot each load a private copy of OpenSSL 3.5.10 LTS. If Ubuntu enables `resolute-backports`, the wizard asks
 whether to back up the source files and disable only that pocket. The final
 confirmation includes the affected entries. [Installation details](docs/INSTALL.md).
@@ -140,7 +140,7 @@ Replace `node.example.com` with your existing installation's domain. The
 examples assume a verified installer saved as `/root/https-node.py`; use
 its actual path if different. If it is missing, first follow
 [Get a maintenance installer](docs/PANEL-ACCESS.md#get-a-maintenance-installer):
-it downloads the pinned 0.3.1 file, verifies SHA-256 and saves it at that path.
+it downloads the pinned 0.3.2 file, verifies SHA-256 and saves it at that path.
 Use maintenance commands on an existing node.
 
 Open the **exact `Public panel:` URL** from the access file in your normal
@@ -193,19 +193,19 @@ certificate renewal and access-mode changes preserve the path.
 ## VLESS link and QR code
 
 The root-only `/root/https-node-access.txt` contains panel credentials and
-the VLESS connection link. **In 0.3.1**, installation and access-mode changes
+the VLESS connection link. **In 0.3.2**, installation and access-mode changes
 also save a plain UTF-8 QR code in that file. Scan
 it in your VLESS client's import screen; it represents the VLESS link,
 not the admin panel login. Use light text on a dark background and a monospaced font. Widen the
 terminal window until the QR lines do not wrap before scanning.
 
-Use the [0.3.1 maintenance installer](docs/PANEL-ACCESS.md#get-a-maintenance-installer)
-or build the matching source with `python3 -B build.py`. The 0.3.1 installer
+Use the [0.3.2 maintenance installer](docs/PANEL-ACCESS.md#get-a-maintenance-installer)
+or build the matching source with `python3 -B build.py`. The 0.3.2 installer
 SHA-256 is:
 
 <!-- sitekit-release-sha256: installer -->
 ```text
-ab566a59c273200f8fef23bf57807b703dd931077afa2cdf95a7ab7d62bb2ff1
+5d2208f4402cc81efc1e290228e3618665be6352bcdf00195e2304756c210e90
 ```
 <!-- /sitekit-release-sha256 -->
 
@@ -228,8 +228,8 @@ For a read-only display of credentials and a QR code:
 sudo python3 /root/https-node.py credentials --qr
 ```
 
-`--refresh-file` is included in 0.3.1. Existing rc4 nodes can use the verified
-0.3.1 standalone for this command. QR generation uses plain UTF-8 without
+`--refresh-file` is included in 0.3.2. Existing rc4 nodes can use the verified
+0.3.2 standalone for this command. QR generation uses plain UTF-8 without
 ANSI color escapes and does not send the link to a remote QR service. If
 automatic QR generation during installation or panel-mode changes fails,
 the access file retains usable credentials and the link, with an explicit
@@ -252,8 +252,8 @@ Managed paths and services use the system name `https-node`.
 
 ## Install from downloaded files
 
-Download `3x-ui-sitekit-0.3.1.py` and the separate
-`3x-ui-sitekit-0.3.1-linux-amd64.tar.gz`. The runtime SHA-256 is:
+Download `3x-ui-sitekit-0.3.2.py` and the separate
+`3x-ui-sitekit-0.3.2-linux-amd64.tar.gz`. The runtime SHA-256 is:
 
 ```text
 412fd80c36f6547017fee6e63f0197150a30425c162f75bd1c0228c993e6e288
@@ -267,7 +267,7 @@ sudo python3 https-node.py check --domain node.example.com
 
 sudo python3 https-node.py install \
   --domain node.example.com \
-  --release-archive ./3x-ui-sitekit-0.3.1-linux-amd64.tar.gz \
+  --release-archive ./3x-ui-sitekit-0.3.2-linux-amd64.tar.gz \
   --transport xhttp \
   --panel-access ssh \
   --site-theme auto \
@@ -358,7 +358,7 @@ the test client, and HTTP/WebSocket mock backends. It installs no packages
 and does not replace real 3x-ui, VLESS or renewal acceptance on a VPS.
 
 
-On a two-address VPS, a controlled external receiver observed the selected egress IPv4 for both TCP and UDP before and after a panel restart. The final nginx served a publicly trusted certificate over TLS 1.3, and Certbot completed a staging renewal. The English and Russian wizards passed a 72×22 terminal test using arrows, text and Enter throughout. [Release details](https://github.com/mountdevhands/3x-ui-sitekit/releases/tag/v0.3.1).
+During v0.3.1 acceptance on a two-address VPS, a controlled external receiver observed the selected egress IPv4 for both TCP and UDP before and after a panel restart. The final nginx served a publicly trusted certificate over TLS 1.3, and Certbot completed a staging renewal. The English and Russian wizards passed a 72×22 terminal test using arrows, text and Enter throughout for v0.3.2. [Release details](https://github.com/mountdevhands/3x-ui-sitekit/releases/tag/v0.3.2).
 
 ## Licenses
 

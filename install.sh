@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-TAG='v0.3.1'
-INSTALLER='3x-ui-sitekit-0.3.1.py'
-RUNTIME='3x-ui-sitekit-0.3.1-linux-amd64.tar.gz'
-INSTALLER_SHA256='ab566a59c273200f8fef23bf57807b703dd931077afa2cdf95a7ab7d62bb2ff1'
+TAG='v0.3.2'
+INSTALLER='3x-ui-sitekit-0.3.2.py'
+RUNTIME='3x-ui-sitekit-0.3.2-linux-amd64.tar.gz'
+INSTALLER_SHA256='5d2208f4402cc81efc1e290228e3618665be6352bcdf00195e2304756c210e90'
 RUNTIME_SHA256='412fd80c36f6547017fee6e63f0197150a30425c162f75bd1c0228c993e6e288'
 
 fail() { printf '%s\n' "$*" >&2; exit 1; }
