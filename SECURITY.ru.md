@@ -21,7 +21,7 @@
 
 ## OpenSSL для nginx и Certbot
 
-При новой установке 0.3.1 nginx и Certbot используют отдельные копии
+При новой установке 0.3.1 и 0.3.2 nginx и Certbot используют отдельные копии
 финальной OpenSSL 3.5.10 LTS. Порядок проверки подписи, отпечаток ключа и
 SHA-256 исходников приведены в [REBUILD.txt](dependencies/REBUILD.txt).
 Для Certbot/ACME 5.10.0, cryptography 50.0.2 и pyOpenSSL 26.4.0 используются

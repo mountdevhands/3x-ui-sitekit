@@ -2,7 +2,7 @@
 
 [English](INSTALL.md) · Русский
 
-Скачайте мастер из [стабильного выпуска v0.3.1](https://github.com/mountdevhands/3x-ui-sitekit/releases/tag/v0.3.1). На сервере с несколькими публичными IPv4 можно отдельно выбрать входной и выходной адреса.
+Скачайте мастер из [стабильного выпуска v0.3.2](https://github.com/mountdevhands/3x-ui-sitekit/releases/tag/v0.3.2). На сервере с несколькими публичными IPv4 можно отдельно выбрать входной и выходной адреса.
 
 Нужны Ubuntu 26.04 amd64, системный CPython 3.14, systemd, свободные TCP
 80/443 и публичный IPv4 на интерфейсе VPS. Направьте одну A-запись домена
@@ -86,7 +86,7 @@ cat /root/https-node-access.txt
 
 ## Установка с явными параметрами
 
-Для автоматизации загрузите закреплённый bootstrap 0.3.1, проверьте SHA-256
+Для автоматизации загрузите закреплённый bootstrap 0.3.2, проверьте SHA-256
 и передайте настройки явно. В этом примере нужны `curl`, `sha256sum` и
 `sudo`; при работе под root можно убрать `sudo`. Подставьте свой домен
 и email. Передавайте `--agree-tos` после согласия с условиями ACME-провайдера.
@@ -101,9 +101,9 @@ cat /root/https-node-access.txt
     --proto '=https' --proto-redir '=https' \
     --connect-timeout 10 --max-time 60 --retry 2 --retry-max-time 90 \
     --output "$sitekit_download/install.sh" \
-    'https://github.com/mountdevhands/3x-ui-sitekit/releases/download/v0.3.1/install.sh'
+    'https://github.com/mountdevhands/3x-ui-sitekit/releases/download/v0.3.2/install.sh'
   printf '%s  %s\n' \
-    '8fee740cdf19b454630ce12096752f6899b8f2d657d55b3eb27f6078641fb534' "$sitekit_download/install.sh" |
+    'b1f10b8857b0e9370590c933b6cb6cc4c0136cc7a4c486c5cbad933865c94e98' "$sitekit_download/install.sh" |
     sha256sum --check --strict
   sudo bash "$sitekit_download/install.sh" \
     --repository mountdevhands/3x-ui-sitekit \
@@ -176,7 +176,7 @@ firewall не меняются.
 ## Завершение и обслуживание
 
 После успеха прочитайте `/root/https-node-access.txt` на сервере под root.
-Там находятся URL панели, логин, пароль, VLESS-ссылка и в 0.3.1 её QR в UTF-8.
+Там находятся URL панели, логин, пароль, VLESS-ссылка и в 0.3.2 её QR в UTF-8.
 Откройте нужный URL по [инструкции доступа](PANEL-ACCESS.ru.md).
 Сохраните проверенный standalone как `/root/https-node.py` для обслуживания:
 bootstrap удаляет временный скачанный установщик. При отсутствии файла

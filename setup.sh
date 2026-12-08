@@ -2,8 +2,8 @@
 # Interactive terminal wizard for the pinned SiteKit release.
 
 readonly SITEKIT_SETUP_REPOSITORY='mountdevhands/3x-ui-sitekit'
-readonly SITEKIT_SETUP_TAG='v0.3.1'
-readonly SITEKIT_SETUP_BOOTSTRAP_SHA256='8fee740cdf19b454630ce12096752f6899b8f2d657d55b3eb27f6078641fb534'
+readonly SITEKIT_SETUP_TAG='v0.3.2'
+readonly SITEKIT_SETUP_BOOTSTRAP_SHA256='b1f10b8857b0e9370590c933b6cb6cc4c0136cc7a4c486c5cbad933865c94e98'
 
 setup_text() {
     if [[ "${setup_lang:-en}" == ru ]]; then printf '%s' "$2"; else printf '%s' "$1"; fi

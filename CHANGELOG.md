@@ -2,6 +2,10 @@
 
 English · [Русский](CHANGELOG.ru.md)
 
+## 0.3.2 — stable release
+
+- Show each address once in the ingress and egress IPv4 menus. Preserve keyboard navigation and the existing IPv4 defaults.
+
 ## 0.3.1 — stable release
 
 - Let the English/Russian wizard choose a separate ingress and egress IPv4

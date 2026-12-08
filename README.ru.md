@@ -6,7 +6,7 @@ SiteKit устанавливает 3x-ui и Xray на отдельный VPS, н
 TLS и VLESS через XHTTP либо WebSocket и создаёт статический сайт с
 процедурно сгенерированными материалами.
 
-**Стабильный выпуск 0.3.1.** На VPS с несколькими публичными IPv4 в мастере можно выбрать адрес для входящих подключений к сайту, панели и VLESS, а также исходящий адрес для TCP- и UDP-соединений клиентов Xray. Если публичный IPv4 один, мастер пропускает оба меню. В сборки nginx и Certbot входит OpenSSL 3.5.10 LTS. [Скачать v0.3.1](https://github.com/mountdevhands/3x-ui-sitekit/releases/tag/v0.3.1).
+**Стабильный выпуск 0.3.2.** На VPS с несколькими публичными IPv4 в мастере можно выбрать адрес для входящих подключений к сайту, панели и VLESS, а также исходящий адрес для TCP- и UDP-соединений клиентов Xray. Каждый IPv4 отображается в строке один раз. Если публичный IPv4 один, мастер пропускает оба меню. В сборки nginx и Certbot входит OpenSSL 3.5.10 LTS. [Скачать v0.3.2](https://github.com/mountdevhands/3x-ui-sitekit/releases/tag/v0.3.2).
 
 ## Требования
 
@@ -40,9 +40,9 @@ Certbot lineages. `check` не заменяет дополнительные п�
     --proto '=https' --proto-redir '=https' \
     --connect-timeout 10 --max-time 60 --retry 2 --retry-max-time 90 \
     --output "$sitekit_download/setup.sh" \
-    'https://github.com/mountdevhands/3x-ui-sitekit/releases/download/v0.3.1/setup.sh'
+    'https://github.com/mountdevhands/3x-ui-sitekit/releases/download/v0.3.2/setup.sh'
   printf '%s  %s\n' \
-    '8a85fa44f1e280f4b37148b638aa862536063441edf25e16fe68909ddee3cca5' "$sitekit_download/setup.sh" |
+    '374e92ae764521e01b8235a6f28783d9ea0b247754975b40d5dff7c32f3e3fd1' "$sitekit_download/setup.sh" |
     sha256sum --check --strict
   bash "$sitekit_download/setup.sh"
 )
@@ -57,8 +57,8 @@ Certbot lineages. `check` не заменяет дополнительные п�
 В окнах по умолчанию выбраны «Далее», «Да» и «Установить». Esc или «Отмена»
 закрывают мастер до начала установки.
 
-Мастер устанавливает **0.3.1**, включая сохранение QR. Он сверяет загрузчик
-0.3.1, а тот проверяет установщик и runtime перед исполнением. nginx и Certbot
+Мастер устанавливает **0.3.2**, включая сохранение QR. Он сверяет загрузчик
+0.3.2, а тот проверяет установщик и runtime перед исполнением. nginx и Certbot
 загружают отдельные копии OpenSSL 3.5.10 LTS. Если в Ubuntu
 активен `resolute-backports`, мастер предложит сохранить исходные файлы и
 отключить только этот pocket. Затронутые записи видны в итоговой сводке.
@@ -194,19 +194,19 @@ hex-символов, например `/9b62d4e1a7304c8fbe09521d6a84f703/`. Т�
 ## Ссылка и QR-код VLESS
 
 Закрытый файл `/root/https-node-access.txt` содержит адрес панели, логин,
-пароль и VLESS-ссылку. **В 0.3.1** установка и переключение режима панели
+пароль и VLESS-ссылку. **В 0.3.2** установка и переключение режима панели
 также сохраняют туда QR-код в обычном UTF-8.
 Его нужно сканировать в функции импорта VLESS-клиента; это не вход в админку.
 Используйте светлые символы на тёмном фоне и моноширинный шрифт. Расширьте
 окно терминала так, чтобы строки QR не переносились, затем сканируйте.
 
-Возьмите [установщик 0.3.1 для обслуживания](docs/PANEL-ACCESS.ru.md#получить-установщик-для-обслуживания)
+Возьмите [установщик 0.3.2 для обслуживания](docs/PANEL-ACCESS.ru.md#получить-установщик-для-обслуживания)
 или соберите соответствующие исходники командой `python3 -B build.py`.
-SHA-256 установщика 0.3.1:
+SHA-256 установщика 0.3.2:
 
 <!-- sitekit-release-sha256: installer -->
 ```text
-ab566a59c273200f8fef23bf57807b703dd931077afa2cdf95a7ab7d62bb2ff1
+5d2208f4402cc81efc1e290228e3618665be6352bcdf00195e2304756c210e90
 ```
 <!-- /sitekit-release-sha256 -->
 
@@ -229,8 +229,8 @@ sudo cat /root/https-node-access.txt
 sudo python3 /root/https-node.py credentials --qr
 ```
 
-`--refresh-file` входит в 0.3.1. На действующем узле rc4 для этой команды
-можно использовать проверенный standalone 0.3.1. QR формируется локально
+`--refresh-file` входит в 0.3.2. На действующем узле rc4 для этой команды
+можно использовать проверенный standalone 0.3.2. QR формируется локально
 без ANSI-кодов цвета и отправки VLESS-ссылки стороннему сервису. При ошибке QR во
 время установки или изменения режима файл всё равно сохраняет рабочие
 доступы и ссылку с явной отметкой о недоступном QR. Ссылка и QR содержат
@@ -253,8 +253,8 @@ sudo python3 /root/https-node.py credentials --qr
 
 ## Установка из готовых файлов
 
-Понадобятся `3x-ui-sitekit-0.3.1.py` и
-`3x-ui-sitekit-0.3.1-linux-amd64.tar.gz`. Runtime скачивается отдельным
+Понадобятся `3x-ui-sitekit-0.3.2.py` и
+`3x-ui-sitekit-0.3.2-linux-amd64.tar.gz`. Runtime скачивается отдельным
 файлом поставки. SHA-256 runtime приведён ниже.
 
 ```text
@@ -269,7 +269,7 @@ sudo python3 https-node.py check --domain node.example.com
 
 sudo python3 https-node.py install \
   --domain node.example.com \
-  --release-archive ./3x-ui-sitekit-0.3.1-linux-amd64.tar.gz \
+  --release-archive ./3x-ui-sitekit-0.3.2-linux-amd64.tar.gz \
   --transport xhttp \
   --panel-access ssh \
   --site-theme auto \
@@ -361,7 +361,7 @@ python3 -B tests/integration_panel_access.py \
 заменяет приёмку реальных 3x-ui, VLESS и продления сертификата на VPS.
 
 
-При проверке на VPS с двумя адресами внешний приёмник подтвердил выбранный исходящий IPv4 отдельно для TCP и UDP до и после перезапуска панели. Финальный nginx обслужил публичный запрос по TLS 1.3 с доверенным сертификатом. Certbot прошёл пробное продление в тестовой среде Let’s Encrypt. В терминале 72×22 английский и русский мастер прошли с помощью ввода текста, стрелок и Enter. [Подробности выпуска](https://github.com/mountdevhands/3x-ui-sitekit/releases/tag/v0.3.1).
+При приёмке v0.3.1 на VPS с двумя адресами внешний приёмник подтвердил выбранный исходящий IPv4 отдельно для TCP и UDP до и после перезапуска панели. Финальный nginx обслужил публичный запрос по TLS 1.3 с доверенным сертификатом. Certbot прошёл пробное продление в тестовой среде Let’s Encrypt. В v0.3.2 английский и русский мастер в терминале 72×22 прошли с помощью ввода текста, стрелок и Enter. [Подробности выпуска](https://github.com/mountdevhands/3x-ui-sitekit/releases/tag/v0.3.2).
 
 ## Лицензии
 

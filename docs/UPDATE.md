@@ -5,7 +5,7 @@ English · [Русский](UPDATE.ru.md)
 On a running node, check `status`, save a [backup](BACKUP.md), and obtain
 the matching standalone with a trusted SHA-256. If the bootstrap's temporary
 installer is gone, follow [Get a maintenance installer](PANEL-ACCESS.md#get-a-maintenance-installer)
-to download, verify and save the 0.3.1 standalone before running maintenance
+to download, verify and save the 0.3.2 standalone before running maintenance
 commands. It includes the QR refresh option below.
 
 ```bash
@@ -29,14 +29,14 @@ existing node.
 
 ## Refresh the access file with a QR code
 
-This option is included in **0.3.1**. Obtain the
+This option is included in **0.3.2**. Obtain the
 [verified maintenance installer](PANEL-ACCESS.md#get-a-maintenance-installer),
-or run `python3 -B build.py` from the matching source root. The 0.3.1
+or run `python3 -B build.py` from the matching source root. The 0.3.2
 standalone SHA-256 is:
 
 <!-- sitekit-release-sha256: installer -->
 ```text
-ab566a59c273200f8fef23bf57807b703dd931077afa2cdf95a7ab7d62bb2ff1
+5d2208f4402cc81efc1e290228e3618665be6352bcdf00195e2304756c210e90
 ```
 <!-- /sitekit-release-sha256 -->
 
@@ -54,6 +54,6 @@ panel URL, username, password, UUID, database, site or certificate. It
 prints only the saved path. A QR generation failure leaves the previous
 access file unchanged. Use `credentials --qr` for a read-only display.
 
-New 0.3.1 installations use private OpenSSL 3.5.10 LTS for nginx and Certbot.
+New 0.3.2 installations use private OpenSSL 3.5.10 LTS for nginx and Certbot.
 Refreshing credentials on an existing node keeps its installed libraries.
 The [security policy](../SECURITY.md) records the scope and expiry of the package checks.
