@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# 3x-ui SiteKit 0.3.0 — single-file distribution
+# 3x-ui SiteKit 0.3.1 — single-file distribution
 # Source: bundled security_policy.py, certbot_runtime.py, site_content.py, site_art.py, artifact_sites.py, rendering.py, apt_sources.py, installer_core.py
 # License: MIT (upstream components retain their own licenses)
 from __future__ import annotations
@@ -143,12 +143,18 @@ SECURITY_LEGACY_BUNDLE = (
     "https-node-0.3.0-rc2-linux-amd64",
     "832452bfe1e36e91e89a478f866d93e972a80a9d9306aa40f8b509f0eb8b8a9b",
 )
-SECURITY_APPROVED_BUNDLE = (
+SECURITY_RC4_BUNDLE = (
     "3x-ui-sitekit-0.3.0-rc4-linux-amd64",
     "cb2abb5a45b8eee5d30ad0d4e8de6003b088a943ae8f0c2d32af6fec799e787f",
 )
-SECURITY_CERTBOT_MANIFEST_SHA256 = "d2a90e1562452a185485161081e91a204367dcd5045291ec348922ec2d5d7689"
+SECURITY_APPROVED_BUNDLE = (
+    "3x-ui-sitekit-0.3.1-linux-amd64",
+    "412fd80c36f6547017fee6e63f0197150a30425c162f75bd1c0228c993e6e288",
+)
+SECURITY_CERTBOT_MANIFEST_SHA256 = "139bfec4e6de2ced22698cc9f194d0d3262600090999230cdcdac6a477ee95f6"
+SECURITY_PREVIOUS_CERTBOT_MANIFEST_SHA256 = "d2a90e1562452a185485161081e91a204367dcd5045291ec348922ec2d5d7689"
 SECURITY_APPROVED_BUNDLE_REFS = (
+    "https://openssl-library.org/source/",
     "https://go.dev/doc/devel/release#go1.27.minor",
     "https://pkg.go.dev/vuln/GO-2026-6859",
     "https://pkg.go.dev/vuln/GO-2026-6888",
@@ -397,6 +403,16 @@ def evaluate_packages(info, inventory, compare, *, required_sources=("nginx", "c
     return _security_report(checks)
 
 
+def certbot_manifest_digest(version, sha256):
+    """Select the immutable manifest for an installed, recognized runtime."""
+    identity = (version, sha256)
+    if identity == SECURITY_APPROVED_BUNDLE:
+        return SECURITY_CERTBOT_MANIFEST_SHA256
+    if identity in (SECURITY_RC4_BUNDLE, SECURITY_LEGACY_BUNDLE):
+        return SECURITY_PREVIOUS_CERTBOT_MANIFEST_SHA256
+    raise ValueError("Unrecognized runtime identity")
+
+
 def evaluate_pinned_release(version, sha256, *, today=None):
     """Evaluate the upstream archive identity, not the installer script's hash.
 
@@ -410,7 +426,7 @@ def evaluate_pinned_release(version, sha256, *, today=None):
         checks.append(_security_check("bundle_identity", "UNKNOWN", "Release version or archive SHA256 is missing or malformed."))
         return _security_report(checks)
     observed = {"version": version, "archive_sha256": sha256}
-    if (version, sha256) in (SECURITY_APPROVED_BUNDLE, SECURITY_LEGACY_BUNDLE):
+    if (version, sha256) in (SECURITY_APPROVED_BUNDLE, SECURITY_RC4_BUNDLE, SECURITY_LEGACY_BUNDLE):
         checks.append(_security_check("bundle_identity", "PASS", "Matches the reviewed local replacement archive.",
                                       observed=observed, refs=SECURITY_APPROVED_BUNDLE_REFS))
         return _security_report(checks)
@@ -458,8 +474,8 @@ os.environ["CRYPTOGRAPHY_OPENSSL_NO_LEGACY"] = "1"
 from cryptography.hazmat.backends.openssl.backend import backend
 
 versions = (ssl.OPENSSL_VERSION, backend.openssl_version_text())
-allowed = tuple(item.split() for item in ({openssl!r}, {openssl!r} + "-dev"))
-if not all(item.split()[:2] in allowed for item in versions):
+expected = {openssl!r}.split()
+if not all(item.split()[:2] == expected for item in versions):
     raise SystemExit("The private OpenSSL runtime was not loaded")
 if version("certbot") != {version!r} or version("acme") != {version!r}:
     raise SystemExit("Unexpected Certbot or ACME version")
@@ -3014,8 +3030,8 @@ def without_apt_backports(path, text, records):
 """HTTPS Node: an isolated, pinned 3x-ui/Xray + nginx installer.
 
 Copyright (c) 2026. MIT licensed. The upstream programs retain their licenses.
-The offline release targets fresh Ubuntu 26.04 amd64 with one IPv4 address
-and one DNS name pointing directly at it.
+The offline release targets fresh Ubuntu 26.04 amd64 with one ingress IPv4
+and one DNS name pointing directly at it, plus an optional Xray egress IPv4.
 """
 
 
@@ -3050,7 +3066,7 @@ import uuid
 from pathlib import Path
 
 
-APP_VERSION = "0.3.0"
+APP_VERSION = "0.3.1"
 RELEASE_VERSION = SECURITY_APPROVED_BUNDLE[0] if SECURITY_APPROVED_BUNDLE else "v3.11.0"
 RELEASE_SHA256 = (SECURITY_APPROVED_BUNDLE[1] if SECURITY_APPROVED_BUNDLE else
                   "0ddfa4702f595442e2962acd81addc768fdacaa4ff2672c971a0463dae744916")
@@ -3061,10 +3077,15 @@ NGINX_SERVICE = "https-node-nginx.service"
 CERTBOT_SERVICE = "https-node-certbot.service"
 CERTBOT_TIMER = "https-node-certbot.timer"
 NGINX_OPENSSL_SHA256 = {
+    "libssl.so.3": "b63cc2ca62130ab9364ddeb7db2f3cafd0a92437646e8360a8de6a0a5a698435",
+    "libcrypto.so.3": "6045869d82a6179a1339bc990dbfcf51db0af180910e7dc67f29892a1f995f8b",
+}
+NGINX_OPENSSL_COMMIT = "938b2b47eb2a7c2d12fd0f23aa14b560249883ca"
+RC4_NGINX_OPENSSL_SHA256 = {
     "libssl.so.3": "8712ef346d30f30e4dcde34baa940a204f01fb1aa7f344e4a13201e9f91a2151",
     "libcrypto.so.3": "6097d4e32bccd08541bca97868687e5edb7c71f46b73cedbcffc4c30dadbc159",
 }
-NGINX_OPENSSL_COMMIT = "20d13b0afd31c8ce269dd16465fb2d9c7fb07db7"
+RC4_NGINX_OPENSSL_COMMIT = "20d13b0afd31c8ce269dd16465fb2d9c7fb07db7"
 ETC = Path("/etc/https-node")
 STATE_FILE = ETC / "state.json"
 OPT = Path("/opt/https-node")
@@ -3141,6 +3162,20 @@ def panel_settings(state):
         raise NodeError("Invalid installation panel access settings: " + str(exc)) from exc
 
 
+def egress_settings(state):
+    """Keep old installations on system routing without rewriting their state."""
+    address = state.get("egress_ip")
+    if address is None:
+        return None
+    try:
+        address = validate_ipv4(address)
+    except ValueError as exc:
+        raise NodeError("The Xray egress address must be a literal public IPv4.") from exc
+    if not ipaddress.IPv4Address(address).is_global:
+        raise NodeError("The Xray egress address must be a literal public IPv4.")
+    return address
+
+
 def load_state():
     if STATE_FILE.is_symlink() or not STATE_FILE.is_file():
         raise NodeError("No managed installation state was found.")
@@ -3152,6 +3187,7 @@ def load_state():
         raise NodeError("Unrecognized installation state.")
     validate_domain(state.get("domain"))
     panel_settings(state)
+    egress_settings(state)
     return state
 
 
@@ -3165,17 +3201,19 @@ def verify_digest(path, expected):
     return digest.hexdigest()
 
 
-def verify_nginx_openssl(directory):
+def verify_nginx_openssl(directory, expected_hashes=None):
     """Authenticate the private nginx libraries independently of Certbot."""
+    if expected_hashes is None:
+        expected_hashes = NGINX_OPENSSL_SHA256
     if directory.is_symlink() or not directory.is_dir():
         raise NodeError("The nginx OpenSSL component is missing.")
-    expected = "".join(f"{value}  {name}\n" for name, value in sorted(NGINX_OPENSSL_SHA256.items()))
-    if {path.name for path in directory.iterdir()} != {*NGINX_OPENSSL_SHA256, "SHA256SUMS"}:
+    expected = "".join(f"{value}  {name}\n" for name, value in sorted(expected_hashes.items()))
+    if {path.name for path in directory.iterdir()} != {*expected_hashes, "SHA256SUMS"}:
         raise NodeError("Unexpected nginx OpenSSL payload contents.")
     manifest = directory / "SHA256SUMS"
     if manifest.is_symlink() or not manifest.is_file() or manifest.read_text(encoding="ascii") != expected:
         raise NodeError("The nginx OpenSSL manifest does not match the reviewed component.")
-    for name, expected_hash in NGINX_OPENSSL_SHA256.items():
+    for name, expected_hash in expected_hashes.items():
         library = directory / name
         if library.is_symlink() or not library.is_file():
             raise NodeError("Expected a regular nginx OpenSSL library.")
@@ -3244,12 +3282,19 @@ def verify_running_nginx_openssl(state):
     if state.get("nginx_openssl") != "managed":
         raise NodeError("No reviewed nginx OpenSSL runtime is recorded.")
     libraries = OPT / "nginx-openssl/lib"
-    verify_nginx_openssl(libraries)
+    identity = (state.get("release_version"), state.get("release_sha256"))
+    if identity == SECURITY_APPROVED_BUNDLE:
+        commit, hashes = NGINX_OPENSSL_COMMIT, NGINX_OPENSSL_SHA256
+    elif identity == SECURITY_RC4_BUNDLE:
+        commit, hashes = RC4_NGINX_OPENSSL_COMMIT, RC4_NGINX_OPENSSL_SHA256
+    else:
+        raise NodeError("No reviewed nginx libraries for this runtime identity.")
+    verify_nginx_openssl(libraries, hashes)
     pid = managed_nginx_pid()
     verify_nginx_openssl_maps((Path("/proc") / str(pid) / "maps").read_text(), libraries)
     if managed_nginx_pid() != pid:
         raise NodeError("nginx master changed during OpenSSL verification.")
-    return {"commit": NGINX_OPENSSL_COMMIT, "sha256": NGINX_OPENSSL_SHA256}
+    return {"commit": commit, "sha256": hashes}
 
 
 def extract_release(archive, destination):
@@ -3675,9 +3720,7 @@ def audit_managed_certbot(state):
                                 "Runtime security policy")
         runtime = OPT / "certbot"
         manifest = runtime / "payload.sha256"
-        if not SECURITY_CERTBOT_MANIFEST_SHA256:
-            raise NodeError("No exact Certbot manifest has been approved.")
-        verify_digest(manifest, SECURITY_CERTBOT_MANIFEST_SHA256)
+        verify_digest(manifest, certbot_manifest_digest(state["release_version"], state["release_sha256"]))
         files = dict(line.split()[::-1] for line in manifest.read_text(encoding="ascii").splitlines())
         for name in CERTBOT_LIBRARIES:
             verify_digest(runtime / "lib" / name, files[name])
@@ -3983,7 +4026,29 @@ def update_nginx(args):
         log("This updated nginx only. Run security-check for the separate Certbot/release findings.")
 
 
-def preflight(domain, bind_ip=None, *, installing=False, reuse_stock_nginx=False, disable_apt_backports=False):
+def verify_egress_route(address):
+    """Ask the kernel for a route; this neither sends packets nor changes routes."""
+    destination = "1.1.1.1"
+    result = command(["ip", "-j", "-4", "route", "get", destination, "from", address],
+                     check=False, timeout=10)
+    try:
+        routes = json.loads(result.stdout)
+        route = routes[0] if isinstance(routes, list) and len(routes) == 1 else None
+        valid = (result.returncode == 0 and isinstance(route, dict)
+                 and route.get("dst") == destination
+                 and route.get("type", "unicast") == "unicast"
+                 and isinstance(route.get("dev"), str) and route["dev"] not in ("", "lo")
+                 and isinstance(route.get("flags", []), list)
+                 and "linkdown" not in route.get("flags", [])
+                 and route.get("from", address) == address)
+    except (ValueError, TypeError):
+        valid = False
+    if not valid:
+        raise NodeError("No usable IPv4 route from the selected Xray egress address. "
+                        "Configure the provider-assigned address and its routing, then retry.")
+
+
+def preflight(domain, bind_ip=None, *, egress_ip=None, installing=False, reuse_stock_nginx=False, disable_apt_backports=False):
     domain = validate_domain(domain)
     if installing and os.geteuid() != 0:
         raise NodeError("Install requires root. Run with sudo python3.")
@@ -4025,7 +4090,9 @@ def preflight(domain, bind_ip=None, *, installing=False, reuse_stock_nginx=False
     else:
         verify_apt_trust(info)
     addresses = command(["ip", "-j", "-4", "addr", "show", "scope", "global"]).stdout
-    local = {a["local"] for item in json.loads(addresses) for a in item.get("addr_info", []) if a.get("family") == "inet"}
+    local = {a["local"] for item in json.loads(addresses)
+             if "flags" not in item or "UP" in item["flags"]
+             for a in item.get("addr_info", []) if a.get("family") == "inet"}
     if bind_ip is not None:
         bind_ip = validate_ipv4(bind_ip)
     bind_ip = verify_public_dns(domain, bind_ip)
@@ -4033,10 +4100,16 @@ def preflight(domain, bind_ip=None, *, installing=False, reuse_stock_nginx=False
         raise NodeError("The domain A record must match the selected local IPv4. CDN proxy/NAT are outside this release.")
     if not ipaddress.ip_address(bind_ip).is_global:
         raise NodeError("Installation requires a public IPv4 address.")
+    egress_ip = egress_settings({"egress_ip": egress_ip})
+    if egress_ip is not None:
+        if egress_ip not in local:
+            raise NodeError("The selected Xray egress IPv4 is not assigned to a local interface.")
+        verify_egress_route(egress_ip)
     for port in (80, 443):
         require_free_port(bind_ip, port)
     require_free_port("127.0.0.1", 2053)
-    return {"domain": domain, "bind_ip": bind_ip, "os": info["ID"] + " " + info["VERSION_ID"]}
+    return {"domain": domain, "bind_ip": bind_ip, "egress_ip": egress_ip,
+            "os": info["ID"] + " " + info["VERSION_ID"]}
 
 
 def dig_records(resolver, domain, kind):
@@ -4148,12 +4221,18 @@ def build_inbound(state):
 
 
 def xray_template(state):
+    direct = {"tag": "direct", "protocol": "freedom",
+              "settings": {"finalRules": [{"action": "block", "ip": ["geoip:private"]}, {"action": "allow"}]}}
+    egress_ip = egress_settings(state)
+    if egress_ip is not None:
+        direct["sendThrough"] = egress_ip
+        direct["streamSettings"] = {"sockopt": {"domainStrategy": "ForceIPv4"}}
     return {
         "log": {"access": "none", "error": "", "loglevel": "warning"},
         "api": {"tag": "api", "services": ["HandlerService", "LoggerService", "StatsService", "RoutingService"]},
         "inbounds": [{"tag": "api", "listen": "127.0.0.1", "port": state["api_port"], "protocol": "tunnel", "settings": {"rewriteAddress": "127.0.0.1"}}],
         "outbounds": [
-            {"tag": "direct", "protocol": "freedom", "settings": {"finalRules": [{"action": "block", "ip": ["geoip:private"]}, {"action": "allow"}]}},
+            direct,
             {"tag": "blocked", "protocol": "blackhole", "settings": {}},
         ],
         "routing": {"domainStrategy": "AsIs", "rules": [
@@ -4637,6 +4716,9 @@ def render_vless_qr(state):
 def make_access_text(state, *, qr_text=None, qr_unavailable=False):
     """Format saved access details; QR rendering is an explicit caller action."""
     panel_mode, panel_allow = panel_settings(state)
+    egress_ip = egress_settings(state)
+    egress_summary = (egress_ip + " (fixed; IPv4 destinations only)" if egress_ip else
+                      "automatic (system routing)")
     panel_summary = (
         "Panel access: SSH tunnel only; its public HTTPS URL is disabled.\n"
         "To enable browser access without a tunnel, run on the server once:\n"
@@ -4671,6 +4753,9 @@ def make_access_text(state, *, qr_text=None, qr_unavailable=False):
         )
     return (
         f"HTTPS Node {APP_VERSION}\nDomain: {state['domain']}\nTransport: VLESS + {state['transport']} + TLS\n"
+        f"Ingress IPv4: {state['bind_ip']}\nXray egress IPv4: {egress_summary}\n"
+        "The egress setting applies to proxied TCP/UDP connections. System services, DNS resolution, "
+        "SSH and the system default route are unchanged.\n"
         f"Website: https://{state['domain']}/\n" + panel_summary + "\n"
         f"SSH tunnel instructions (run on YOUR computer; replace root/SSH port if needed):\n"
         f"ssh -N -L 127.0.0.1:2053:127.0.0.1:{state['panel_port']} root@{state['bind_ip']}\n"
@@ -4984,7 +5069,7 @@ def install(args):
         raise NodeError("Provide --email or explicitly select --acme-no-email.")
     disable_backports = getattr(args, "disable_apt_backports", False)
     facts = preflight(args.domain, args.bind_ip, installing=True, reuse_stock_nginx=args.reuse_stock_nginx,
-                      disable_apt_backports=disable_backports)
+                      disable_apt_backports=disable_backports, egress_ip=getattr(args, "egress_ip", None))
     if facts["os"] != "ubuntu 26.04" or sys.version_info[:2] != (3, 14):
         raise NodeError("The reviewed offline Certbot wheels require Ubuntu 26.04 amd64 with Python 3.14.")
     if args.site_dir:
@@ -5143,6 +5228,8 @@ def status():
         raise NodeError("Use sudo to read private installation status.")
     state = runtime_state(load_state())
     public = {key: state[key] for key in ("domain", "bind_ip", "transport", "status", "stage", "release_version")}
+    public["egress_ip"] = egress_settings(state)
+    public["egress_mode"] = "fixed" if public["egress_ip"] is not None else "system-routing"
     panel_mode, panel_allow = panel_settings(state)
     public["panel_access"] = panel_mode
     public["panel_allow"] = panel_allow
@@ -5231,10 +5318,12 @@ def main(argv=None):
     check_parser = sub.add_parser("check", help="Read-only fresh-VPS preflight; run with sudo.")
     check_parser.add_argument("--domain", required=True)
     check_parser.add_argument("--bind-ip")
+    check_parser.add_argument("--egress-ip", help="Public local IPv4 for Xray TCP/UDP egress; omit to keep system routing.")
     check_parser.add_argument("--reuse-stock-nginx", action="store_true")
     install_parser = sub.add_parser("install", help="Strict fresh installation with the approved local dependency archive.")
     install_parser.add_argument("--domain", required=True)
     install_parser.add_argument("--bind-ip")
+    install_parser.add_argument("--egress-ip", help="Public local IPv4 for Xray TCP/UDP egress; IPv4 destinations only. Does not change system routing.")
     registration = install_parser.add_mutually_exclusive_group(required=True)
     registration.add_argument("--email", help="Email associated with the ACME account.")
     registration.add_argument("--acme-no-email", action="store_true", help="Explicitly register the ACME account without email (useful for a test VPS).")
@@ -5277,7 +5366,8 @@ def main(argv=None):
     remove_parser.add_argument("--keep-certificate", action="store_true", help="Keep the issued certificate; this intentionally prevents a fresh install until it is removed.")
     args = parser.parse_args(argv)
     if args.operation == "check":
-        facts = preflight(args.domain, args.bind_ip, reuse_stock_nginx=args.reuse_stock_nginx)
+        facts = preflight(args.domain, args.bind_ip, reuse_stock_nginx=args.reuse_stock_nginx,
+                          egress_ip=args.egress_ip)
         print(json.dumps(facts, indent=2))
         log("Preflight PASS. Public DNS verified. External ACME reachability is verified during installation.")
     elif args.operation == "install":

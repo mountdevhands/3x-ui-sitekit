@@ -1,0 +1,15 @@
+SiteKit 0.3.1 isolated TLS qualification, 2026-12-08
+
+Ubuntu 26.04.1 amd64. No default route in the test namespace.
+Runtime SHA-256 412fd80c36f6547017fee6e63f0197150a30425c162f75bd1c0228c993e6e288
+Standalone SHA-256 ab566a59c273200f8fef23bf57807b703dd931077afa2cdf95a7ab7d62bb2ff1
+
+PASS Both private pairs of libcrypto.so.3 and libssl.so.3 mapped to the
+     expected path, device and inode in the respective processes.
+PASS nginx 1.28.3-2ubuntu1.14, TLS 1.3, local CA and hostname verification, HTTP 200.
+PASS Old versioned exports present: libcrypto 5873, libssl 603. SONAME retained.
+PASS Offline wheel installation and pip check, actual Certbot CLI and plugins.
+PASS CPython ssl and cryptography both loaded OpenSSL 3.5.10 1 Dec 2026;
+     pyOpenSSL created a TLS context.
+PASS Exact standalone security-check recognized the previous running installation.
+NOT_RUN New ACME order or renewal of a real certificate with these bytes.

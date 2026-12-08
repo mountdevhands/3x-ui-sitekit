@@ -28,8 +28,8 @@ os.environ["CRYPTOGRAPHY_OPENSSL_NO_LEGACY"] = "1"
 from cryptography.hazmat.backends.openssl.backend import backend
 
 versions = (ssl.OPENSSL_VERSION, backend.openssl_version_text())
-allowed = tuple(item.split() for item in ({openssl!r}, {openssl!r} + "-dev"))
-if not all(item.split()[:2] in allowed for item in versions):
+expected = {openssl!r}.split()
+if not all(item.split()[:2] == expected for item in versions):
     raise SystemExit("The private OpenSSL runtime was not loaded")
 if version("certbot") != {version!r} or version("acme") != {version!r}:
     raise SystemExit("Unexpected Certbot or ACME version")

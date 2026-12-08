@@ -2,6 +2,23 @@
 
 English · [Русский](CHANGELOG.ru.md)
 
+## 0.3.1 — unpublished candidate
+
+- Let the English/Russian wizard choose a separate ingress and egress IPv4
+  when the server has multiple usable public addresses. Keep the one-IP
+  workflow and existing states on system routing without extra questions.
+- Check that DNS matches the chosen ingress and that egress is local with
+  an available route before installation changes. Forward `--egress-ip`
+  through the verified bootstrap and standalone `check`/`install` commands.
+- Bind the Xray direct outbound to the selected egress for client TCP/UDP
+  connections, with IPv4-only destination resolution. Preserve private
+  destination blocking and system network settings.
+- Save the selected egress in state and display the configured ingress/egress
+  in status, the installation summary and the private access file.
+- Rebuild the private OpenSSL libraries for nginx and Certbot from the signed
+  3.5.10 LTS source archive. Keep the existing Python wheels and rebuilt
+  3x-ui 3.11.0 / Xray 26.10.21. The earlier two-address phone test used the previous TLS runtime.
+
 ## 0.3.0 — stable release
 
 - Release the English and Russian keyboard-first setup wizard for Ubuntu 26.04 amd64.

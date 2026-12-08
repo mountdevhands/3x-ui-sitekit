@@ -138,12 +138,18 @@ SECURITY_LEGACY_BUNDLE = (
     "https-node-0.3.0-rc2-linux-amd64",
     "832452bfe1e36e91e89a478f866d93e972a80a9d9306aa40f8b509f0eb8b8a9b",
 )
-SECURITY_APPROVED_BUNDLE = (
+SECURITY_RC4_BUNDLE = (
     "3x-ui-sitekit-0.3.0-rc4-linux-amd64",
     "cb2abb5a45b8eee5d30ad0d4e8de6003b088a943ae8f0c2d32af6fec799e787f",
 )
-SECURITY_CERTBOT_MANIFEST_SHA256 = "d2a90e1562452a185485161081e91a204367dcd5045291ec348922ec2d5d7689"
+SECURITY_APPROVED_BUNDLE = (
+    "3x-ui-sitekit-0.3.1-linux-amd64",
+    "412fd80c36f6547017fee6e63f0197150a30425c162f75bd1c0228c993e6e288",
+)
+SECURITY_CERTBOT_MANIFEST_SHA256 = "139bfec4e6de2ced22698cc9f194d0d3262600090999230cdcdac6a477ee95f6"
+SECURITY_PREVIOUS_CERTBOT_MANIFEST_SHA256 = "d2a90e1562452a185485161081e91a204367dcd5045291ec348922ec2d5d7689"
 SECURITY_APPROVED_BUNDLE_REFS = (
+    "https://openssl-library.org/source/",
     "https://go.dev/doc/devel/release#go1.27.minor",
     "https://pkg.go.dev/vuln/GO-2026-6859",
     "https://pkg.go.dev/vuln/GO-2026-6888",
@@ -392,6 +398,16 @@ def evaluate_packages(info, inventory, compare, *, required_sources=("nginx", "c
     return _security_report(checks)
 
 
+def certbot_manifest_digest(version, sha256):
+    """Select the immutable manifest for an installed, recognized runtime."""
+    identity = (version, sha256)
+    if identity == SECURITY_APPROVED_BUNDLE:
+        return SECURITY_CERTBOT_MANIFEST_SHA256
+    if identity in (SECURITY_RC4_BUNDLE, SECURITY_LEGACY_BUNDLE):
+        return SECURITY_PREVIOUS_CERTBOT_MANIFEST_SHA256
+    raise ValueError("Unrecognized runtime identity")
+
+
 def evaluate_pinned_release(version, sha256, *, today=None):
     """Evaluate the upstream archive identity, not the installer script's hash.
 
@@ -405,7 +421,7 @@ def evaluate_pinned_release(version, sha256, *, today=None):
         checks.append(_security_check("bundle_identity", "UNKNOWN", "Release version or archive SHA256 is missing or malformed."))
         return _security_report(checks)
     observed = {"version": version, "archive_sha256": sha256}
-    if (version, sha256) in (SECURITY_APPROVED_BUNDLE, SECURITY_LEGACY_BUNDLE):
+    if (version, sha256) in (SECURITY_APPROVED_BUNDLE, SECURITY_RC4_BUNDLE, SECURITY_LEGACY_BUNDLE):
         checks.append(_security_check("bundle_identity", "PASS", "Matches the reviewed local replacement archive.",
                                       observed=observed, refs=SECURITY_APPROVED_BUNDLE_REFS))
         return _security_report(checks)

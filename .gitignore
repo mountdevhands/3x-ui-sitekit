@@ -15,7 +15,7 @@ runtime-test/
 *-linux-amd64.tar.gz
 *.source.tar.gz
 /dependencies/cryptography/cryptography-*.tar.gz
-/dependencies/openssl/openssl-*-source.tar.gz
+/dependencies/openssl/openssl-*.tar.gz
 /dependencies/geo/*.tar.gz
 /tests/GUARDS.txt
 /tests/GENERATED-SITE.txt

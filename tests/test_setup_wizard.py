@@ -29,6 +29,7 @@ PROJECT = Path(__file__).resolve().parents[1]
 SCRIPT = PROJECT / "setup.sh"
 DOMAIN = "node.example.test"
 ADDRESS = "93.184.216.34"  # Synthetic interface/DNS fixture; never contacted.
+SECOND_ADDRESS = "93.184.216.35"
 SOURCE = SCRIPT.read_text(encoding="utf-8")
 PYTHON_SOURCE = SOURCE.split("<<'SITEKIT_SETUP_PYTHON'\n", 1)[1].split("\nSITEKIT_SETUP_PYTHON\n", 1)[0]
 DNS = types.ModuleType("sitekit_setup_dns_fixture")
@@ -41,11 +42,20 @@ shift
 ip() { return 99; }
 setup_require_root() { :; }
 setup_find_apt_backports() { printf '%s' "$TEST_APT_BACKPORTS"; }
+setup_local_ipv4() { printf '%s\n' "${TEST_LOCAL_IPV4:-93.184.216.34}"; }
+setup_check_egress() {
+    printf 'egress:%s\n' "$1" >> "$TEST_TRACE"
+    if [[ "$1" == "${TEST_EGRESS_REJECT:-}" ]]; then printf 'fixture source route unavailable\n' >&2; return 1; fi
+    printf '%s\n' "$1"
+}
 setup_check_dns() {
-    printf 'dns:%s\n' "$1" >> "$TEST_TRACE"
+    printf 'dns:%s%s\n' "$1" "${2:+:$2}" >> "$TEST_TRACE"
     if [[ "$1" == bad.example.test ]]; then printf 'fixture DNS mismatch\n' >&2; return 1; fi
+    if [[ -n "${2:-}" && "$2" != 93.184.216.34 && "${TEST_SELECTED_DNS_MATCH:-0}" != 1 ]]; then
+        printf 'fixture A record does not match selected ingress IP\n' >&2; return 1
+    fi
     if [[ "${TEST_DNS_WARNING:-0}" == 1 ]]; then printf '%s\n' 'Warning: only Google provided a complete DNS answer.' >&2; fi
-    printf '%s\n' '93.184.216.34'
+    printf '%s\n' "${2:-93.184.216.34}"
 }
 setup_download() {
     printf 'download\n' >> "$TEST_TRACE"
@@ -91,14 +101,16 @@ raise SystemExit(status)
 class WizardPTY(unittest.TestCase):
     def run_wizard(self, lines, *, arguments=("--dry-run",), verify="real", child_exit=0,
                    eof=False, interrupt="", choose_language=False, dialog=None, terminal="xterm-256color", dns_warning=False,
-                   apt_backports=""):
+                   apt_backports="", local_ipv4=(ADDRESS,), egress_reject="", selected_dns_match=False):
         with tempfile.TemporaryDirectory(prefix="sitekit-wizard-test-") as temporary:
             root = Path(temporary)
             trace, args, tempfile_record = root / "trace", root / "args", root / "tempfile"
             env = {**os.environ, "TEST_TRACE": str(trace), "TEST_ARGS": str(args),
                    "TEST_TEMPFILE": str(tempfile_record), "TEST_VERIFY": verify,
                    "TEST_CHILD_EXIT": str(child_exit), "PYTHONDONTWRITEBYTECODE": "1", "TERM": terminal,
-                   "TEST_APT_BACKPORTS": apt_backports, "TEST_DNS_WARNING": "1" if dns_warning else "0"}
+                   "TEST_APT_BACKPORTS": apt_backports, "TEST_DNS_WARNING": "1" if dns_warning else "0",
+                   "TEST_LOCAL_IPV4": "\n".join(local_ipv4), "TEST_EGRESS_REJECT": egress_reject,
+                   "TEST_SELECTED_DNS_MATCH": "1" if selected_dns_match else "0"}
             invocation = list(arguments)
             if "--lang" not in invocation and not choose_language:
                 invocation[:0] = ["--lang", "en"]
@@ -186,6 +198,92 @@ class WizardPTY(unittest.TestCase):
             self.assertEqual(arguments[arguments.index(option) + 1], value)
         self.assertIn("No files downloaded", output)
         self.assertIn("Release:", output)
+        self.assertIn("Egress IPv4: (system routing)", output)
+        self.assertNotIn("--egress-ip", arguments)
+
+    def test_multi_ip_selects_distinct_egress_and_executes_once(self):
+        status, output, actions, argv = self.run_wizard(
+            [DOMAIN, "", "2", "owner@example.com", "", "", "", ""],
+            arguments=(), verify="pass", local_ipv4=(ADDRESS, SECOND_ADDRESS))
+        self.assertEqual(status, 0, output)
+        self.assertEqual(argv.count("--bind-ip"), 1)
+        self.assertEqual(argv[argv.index("--bind-ip") + 1], ADDRESS)
+        self.assertEqual(argv.count("--egress-ip"), 1)
+        self.assertEqual(argv[argv.index("--egress-ip") + 1], SECOND_ADDRESS)
+        self.assertEqual(actions, ["dns:" + DOMAIN, "egress:" + SECOND_ADDRESS, "mktemp", "download", "execute"])
+        self.assertIn("Ingress IPv4: " + ADDRESS, output)
+        self.assertIn("Egress IPv4: " + SECOND_ADDRESS, output)
+        self.assertIn("IPv6-only destinations will be unavailable", output)
+
+    def test_multi_ip_preview_defaults_both_addresses_without_downloads(self):
+        status, output, actions, argv = self.run_wizard(
+            [DOMAIN, "", "", "owner@example.com", "", "", "", ""],
+            local_ipv4=(ADDRESS, SECOND_ADDRESS))
+        self.assertEqual(status, 0, output)
+        self.assertEqual(actions, ["dns:" + DOMAIN, "egress:" + ADDRESS])
+        self.assertEqual(argv, [])
+        self.assertIn("--egress-ip " + ADDRESS, output)
+
+    def test_multi_ip_ingress_mismatch_allows_reselection_and_never_uses_wrong_dns(self):
+        status, output, actions, argv = self.run_wizard(
+            [DOMAIN, "2", "i", "1", "2", "owner@example.com", "", "", "", ""],
+            arguments=(), verify="pass", local_ipv4=(ADDRESS, SECOND_ADDRESS))
+        self.assertEqual(status, 0, output)
+        self.assertEqual(argv[argv.index("--bind-ip") + 1], ADDRESS)
+        self.assertEqual(actions[:3], ["dns:" + DOMAIN, "dns:" + DOMAIN + ":" + SECOND_ADDRESS,
+                                      "egress:" + SECOND_ADDRESS])
+        self.assertIn("fixture A record does not match selected ingress IP", output)
+        self.assertEqual(actions.count("execute"), 1)
+
+    def test_multi_ip_changed_ingress_dns_reaches_bootstrap_and_mismatch_can_change_domain(self):
+        status, output, actions, argv = self.run_wizard(
+            [DOMAIN, "2", "1", "owner@example.com", "", "", "", ""],
+            arguments=(), verify="pass", local_ipv4=(ADDRESS, SECOND_ADDRESS), selected_dns_match=True)
+        self.assertEqual(status, 0, output)
+        self.assertEqual(argv[argv.index("--bind-ip") + 1], SECOND_ADDRESS)
+        self.assertEqual(argv[argv.index("--egress-ip") + 1], ADDRESS)
+        status, output, actions, _ = self.run_wizard(
+            [DOMAIN, "2", "c", "bad.example.test", "q"],
+            arguments=(), local_ipv4=(ADDRESS, SECOND_ADDRESS))
+        self.assertEqual(status, 0, output)
+        self.assertEqual(actions, ["dns:" + DOMAIN, "dns:" + DOMAIN + ":" + SECOND_ADDRESS, "dns:bad.example.test"])
+
+    def test_multi_ip_bad_route_can_reselect_or_cancel_before_downloads(self):
+        for tail, expected in ((["q"], []), (["i", "1", "owner@example.com", "", "", "", ""], ["egress:" + ADDRESS])):
+            status, output, actions, argv = self.run_wizard(
+                [DOMAIN, "1", "2", *tail], local_ipv4=(ADDRESS, SECOND_ADDRESS), egress_reject=SECOND_ADDRESS)
+            self.assertEqual(status, 0, output)
+            self.assertEqual(actions, ["dns:" + DOMAIN, "egress:" + SECOND_ADDRESS, *expected])
+            self.assertEqual(argv, [])
+            self.assertIn("fixture source route unavailable", output)
+
+    def test_multi_ip_cancel_escape_and_eof_never_start_installation(self):
+        for lines, eof in (([DOMAIN, "\x1b"], False), ([DOMAIN], True), ([DOMAIN, "2", "q"], False)):
+            status, output, actions, argv = self.run_wizard(
+                lines, arguments=(), local_ipv4=(ADDRESS, SECOND_ADDRESS), eof=eof)
+            self.assertIn(status, (0, 130), output)
+            self.assertEqual(argv, [])
+            self.assertNotIn("download", actions)
+            self.assertNotIn("execute", actions)
+
+    def test_multi_ip_dialog_menus_default_to_ingress_without_tab(self):
+        dialogs = [
+            ('msgbox', '', 0), ('inputbox', DOMAIN, 0),
+            ('menu', ADDRESS, 0), ('menu', SECOND_ADDRESS, 0),
+            ('inputbox', 'owner@example.com', 0), ('menu', 'ssh', 0),
+            ('menu', 'auto', 0), ('menu', 'xhttp', 0), ('yesno', '', 0), ('msgbox', '', 0),
+        ]
+        status, output, actions, argv = self.run_wizard([], arguments=(), verify="pass", dialog=dialogs,
+                                                       local_ipv4=(ADDRESS, SECOND_ADDRESS))
+        self.assertEqual(status, 0, output)
+        self.assertEqual(self.dialog_remaining, [])
+        ip_menus = [call for call in self.dialog_calls if call['widget'] == 'menu'
+                    and 'IPv4' in call['argv'][call['argv'].index('--menu') + 1]]
+        self.assertEqual(len(ip_menus), 2)
+        for call in ip_menus:
+            self.assertEqual(call['argv'][call['argv'].index('--default-item') + 1], ADDRESS)
+        self.assertEqual(argv[argv.index('--egress-ip') + 1], SECOND_ADDRESS)
+        self.assertEqual(actions.count('execute'), 1)
 
     def test_backports_requires_consent_is_in_review_and_reaches_only_confirmed_install(self):
         location = "/etc/apt/sources.list.d/ubuntu.sources (stanza at line 1)"
@@ -438,7 +536,7 @@ exec {real_whiptail} "$@"
             enter, down, right = b'\r', b'\x1bOB', b'\x1bOC'
             transcript = bytearray()
 
-            def wait_for(marker):
+            def wait_for(marker, *, allow_exit=False):
                 frame = bytearray()
                 deadline = time.monotonic() + 4
                 while time.monotonic() < deadline:
@@ -454,8 +552,13 @@ exec {real_whiptail} "$@"
                         break
                     frame.extend(chunk)
                     transcript.extend(chunk)
-                    if marker in frame:
+                    markers = (marker,) if isinstance(marker, bytes) else marker
+                    if any(value in frame for value in markers):
                         return bytes(frame)
+                if allow_exit:
+                    # The PTY may close just before waitpid reports the child exit.
+                    process.wait(timeout=2)
+                    return bytes(frame)
                 self.fail(f'Missing {marker!r} in whiptail output: {bytes(transcript)!r}')
 
             try:
@@ -471,9 +574,24 @@ exec {real_whiptail} "$@"
                 ):
                     wait_for(marker)
                     os.write(master, keys)
+                # Minimum-size terminals may show review details on Next pages.
+                # Enter advances those pages; it must not skip the final Install screen.
+                frame = wait_for(b'Review and install', allow_exit=action == 'error')
+                if b'Review and install' in frame:
+                    frame = frame[frame.rindex(b'Review and install'):]
+                review = bytearray()
+                while True:
+                    if b'<Next>' not in frame and b'<Cancel>' not in frame:
+                        frame += wait_for((b'<Next>', b'<Cancel>'), allow_exit=action == 'error')
+                    review.extend(frame)
+                    if b'<Cancel>' in frame or process.poll() is not None:
+                        break
+                    self.assertIn(b'<Next>', frame)
+                    os.write(master, enter)
+                    frame = wait_for((b'<Next>', b'<Cancel>'), allow_exit=action == 'error')
                 if action != 'error':
-                    # These are screen bytes emitted by whiptail, before any final input.
-                    frame = wait_for(b'<Cancel>')
+                    # These are native screen bytes, before the final confirmation.
+                    frame = bytes(review)
                     for visible in (b'Review and install', DOMAIN.encode(), ADDRESS.encode(), b'owner@example.com',
                                     b'HTTPS link in your browser', b'Any IP, with login and password',
                                     b'Website: generative', b'Transport: ws', location.encode(),
@@ -524,7 +642,7 @@ class SyntheticDNS(unittest.TestCase):
         return {"Status": status, "TC": False, "Question": [{"name": DOMAIN + ".", "type": number}],
                 "Answer": [{"name": owner + ".", "type": number, "data": address} for address in records]}
 
-    def run_dns(self, replies, *, local=(ADDRESS, "172.17.0.1")):
+    def run_dns(self, replies, *, local=(ADDRESS, "172.17.0.1"), selected=None):
         calls = []
         def open_response(request, timeout):
             self.assertEqual(timeout, 5)
@@ -544,7 +662,7 @@ class SyntheticDNS(unittest.TestCase):
         warning = io.StringIO()
         with mock.patch.object(DNS.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, interface_json, "")) as inspect, \
                 mock.patch.object(DNS.urllib.request, "build_opener", return_value=opener), contextlib.redirect_stderr(warning):
-            result = DNS.check_dns(DOMAIN, "en")
+            result = DNS.check_dns(DOMAIN, "en", selected)
         inspect.assert_called_once_with(["ip", "-j", "-4", "addr", "show", "scope", "global"],
                                         capture_output=True, text=True, check=True, timeout=5)
         return result, warning.getvalue(), calls
@@ -558,6 +676,45 @@ class SyntheticDNS(unittest.TestCase):
         self.assertEqual(result, ADDRESS)
         self.assertEqual(warning, "")
         self.assertEqual(len(calls), 4)
+
+    def test_selected_ingress_must_match_dns_even_if_both_addresses_are_local(self):
+        self.assertEqual(self.run_dns(self.positive(), local=(ADDRESS, SECOND_ADDRESS), selected=ADDRESS)[0], ADDRESS)
+        with self.assertRaisesRegex(DNS.DNSRejected, "selected ingress IPv4"):
+            self.run_dns(self.positive(), local=(ADDRESS, SECOND_ADDRESS), selected=SECOND_ADDRESS)
+        with self.assertRaisesRegex(DNS.DNSRejected, "no longer assigned"):
+            self.run_dns(self.positive(), selected=SECOND_ADDRESS)
+
+    def test_candidates_are_public_deduplicated_and_skip_down_interfaces(self):
+        interfaces = [
+            {"flags": ["UP"], "addr_info": [{"family": "inet", "local": value} for value in (
+                SECOND_ADDRESS, ADDRESS, ADDRESS, "127.0.0.1", "172.17.0.1", "169.254.1.1", "224.0.0.1", "0.0.0.0")]},
+            {"flags": ["BROADCAST"], "addr_info": [{"family": "inet", "local": "8.8.8.8"}]},
+        ]
+        result = subprocess.CompletedProcess([], 0, json.dumps(interfaces), "")
+        with mock.patch.object(DNS.subprocess, "run", return_value=result):
+            self.assertEqual(DNS.public_local_ipv4(), {ADDRESS, SECOND_ADDRESS})
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                DNS.main(["ipv4", "en"])
+            self.assertEqual(output.getvalue(), ADDRESS + "\n" + SECOND_ADDRESS + "\n")
+
+    def test_egress_route_check_is_bounded_read_only_and_rejects_bad_routes(self):
+        route = {"dst": "1.1.1.1", "dev": "eth0", "from": SECOND_ADDRESS, "prefsrc": ADDRESS, "flags": []}
+        with mock.patch.object(DNS, "checked_public_local_ipv4", return_value={ADDRESS, SECOND_ADDRESS}), \
+                mock.patch.object(DNS.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, json.dumps([route]), "")) as inspect:
+            self.assertEqual(DNS.check_egress(SECOND_ADDRESS, "en"), SECOND_ADDRESS)
+            inspect.assert_called_once_with(["ip", "-j", "-4", "route", "get", "1.1.1.1", "from", SECOND_ADDRESS],
+                                            capture_output=True, text=True, check=False, timeout=10)
+        for bad in ([], {}, [None], [route, route], [{**route, "type": "blackhole"}], [{**route, "dev": "lo"}],
+                    [{**route, "flags": ["linkdown"]}], [{**route, "from": ADDRESS}], [{**route, "dst": "8.8.8.8"}]):
+            with self.subTest(route=bad), mock.patch.object(DNS, "checked_public_local_ipv4", return_value={SECOND_ADDRESS}), \
+                    mock.patch.object(DNS.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, json.dumps(bad), "")):
+                with self.assertRaisesRegex(DNS.DNSRejected, "No usable IPv4 route"):
+                    DNS.check_egress(SECOND_ADDRESS, "en")
+        with mock.patch.object(DNS, "checked_public_local_ipv4", return_value={ADDRESS}), mock.patch.object(DNS.subprocess, "run") as inspect:
+            with self.assertRaisesRegex(DNS.DNSRejected, "currently assigned"):
+                DNS.check_egress(SECOND_ADDRESS, "en")
+            inspect.assert_not_called()
 
     def test_unavailable_resolver_requires_one_complete_pair_and_warns(self):
         replies = self.positive()

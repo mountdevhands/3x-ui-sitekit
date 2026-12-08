@@ -50,10 +50,18 @@ run_installer() {
     [[ -s "$1" && -s "$6" && "$2" = install && "$3" = --domain && "$4" = example.com && "$5" = --release-archive ]] || return 99
     [[ "$(ls -ld "$(dirname "$1")" | cut -c 1-10)" = drwx------ ]] || return 99
     [[ "${!#}" = --disable-apt-backports ]] || return 99
+    local argument previous='' ingress=0 egress=0
+    for argument in "$@"; do
+        if [[ "$previous" = --bind-ip && "$argument" = 11.0.0.1 ]]; then ((ingress+=1)); fi
+        if [[ "$previous" = --egress-ip && "$argument" = 11.0.0.2 ]]; then ((egress+=1)); fi
+        previous=$argument
+    done
+    [[ "$ingress" = 1 && "$egress" = 1 ]] || return 99
     printf 'ran\n' >> "$RECORD"
     return 7
 }
-main --repository example/3x-ui-sitekit --domain example.com --acme-no-email --agree-tos --disable-apt-backports
+main --repository example/3x-ui-sitekit --domain example.com --acme-no-email --agree-tos \
+    --bind-ip 11.0.0.1 --egress-ip 11.0.0.2 --disable-apt-backports
 '''
 
 
