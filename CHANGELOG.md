@@ -2,7 +2,7 @@
 
 English · [Русский](CHANGELOG.ru.md)
 
-## 0.3.1 — unpublished candidate
+## 0.3.1 — stable release
 
 - Let the English/Russian wizard choose a separate ingress and egress IPv4
   when the server has multiple usable public addresses. Keep the one-IP

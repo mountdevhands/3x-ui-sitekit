@@ -7,7 +7,7 @@ A merge to `main` publishes source code. A tagged GitHub Release publishes
 installable assets. The wizard, bootstrap, standalone and documentation must
 refer to the same version and exact hashes before those assets are published.
 
-## Inputs for the unpublished 0.3.1 candidate
+## Build inputs for 0.3.1
 
 - A reviewed source checkout with `APP_VERSION = "0.3.1"` in
   `src/installer_core.py`.
