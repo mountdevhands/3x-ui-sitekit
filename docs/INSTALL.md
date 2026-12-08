@@ -2,9 +2,10 @@
 
 English · [Русский](INSTALL.ru.md)
 
-The installation commands in this source version target **v0.3.0**.
-Use its published assets from [GitHub Releases](https://github.com/mountdevhands/3x-ui-sitekit/releases);
-a source commit and a published release are separate steps.
+This source candidate targets **v0.3.1** and has not been published or
+accepted on a VPS. Its GitHub download commands work only after release
+assets appear in [GitHub Releases](https://github.com/mountdevhands/3x-ui-sitekit/releases).
+Stable v0.3.0 does not include egress selection.
 
 Use Ubuntu 26.04 amd64, system CPython 3.14, systemd, available TCP ports
 80/443, and a public IPv4 directly assigned to the VPS interface. Point one
@@ -41,6 +42,8 @@ The wizard shows a welcome screen and walks through these choices:
 | Setting | What to enter or choose |
 | --- | --- |
 | Domain | Your domain without `https://`, a path or a port. DNS is checked immediately. |
+| Ingress IPv4 | With multiple public IPv4 addresses, choose the address for the site, panel and VLESS. DNS must point to it. |
+| Egress IPv4 | With multiple public IPv4 addresses, choose the source of client TCP/UDP connections. The default is the selected ingress. |
 | Certificate email | Your email, or explicitly confirm registration without one. |
 | Panel access | **SSH tunnel** by default; choose **HTTPS browser access** for an ordinary login URL. |
 | Allowed panel IPs | Optional in HTTPS mode. Enter your computer's public IP/CIDR, or leave blank for any IP with normal panel authentication. |
@@ -88,7 +91,7 @@ The installer generates the password, VLESS UUID and random panel path.
 
 ## Install with explicit arguments
 
-For automation, download the pinned 0.3.0 bootstrap, verify its SHA-256, and
+For automation, download the pinned 0.3.1 bootstrap, verify its SHA-256, and
 supply the settings explicitly. This example requires `curl`, `sha256sum`
 and `sudo`; when running as root, omit `sudo`. Replace the domain and email.
 Pass `--agree-tos` only after accepting the ACME provider's terms.
@@ -105,9 +108,9 @@ image where that pocket is enabled.
     --proto '=https' --proto-redir '=https' \
     --connect-timeout 10 --max-time 60 --retry 2 --retry-max-time 90 \
     --output "$sitekit_download/install.sh" \
-    'https://github.com/mountdevhands/3x-ui-sitekit/releases/download/v0.3.0/install.sh'
+    'https://github.com/mountdevhands/3x-ui-sitekit/releases/download/v0.3.1/install.sh'
   printf '%s  %s\n' \
-    '3c59557da649a9e134fb152c253eb142b533b9c0eb468dc55e8e02996ea329db' "$sitekit_download/install.sh" |
+    'a0699f7045c6ee69510d02d1d15e50e96d38234220d4e00eceab353ceeee5ad9' "$sitekit_download/install.sh" |
     sha256sum --check --strict
   sudo bash "$sitekit_download/install.sh" \
     --repository mountdevhands/3x-ui-sitekit \
@@ -121,6 +124,49 @@ Instead of `--email`, explicitly select `--acme-no-email` for registration
 without email. `--transport` accepts `xhttp` or `ws`. The bootstrap supplies
 the verified local runtime through `--release-archive`. For files already
 on the server, see [Install from downloaded files](../README.md#install-from-downloaded-files).
+
+## Choose ingress and egress IPv4
+
+If the server has multiple usable public IPv4 addresses, the wizard offers
+two menus. The ingress address receives the website, optional HTTPS panel
+and VLESS connections on ports 80/443. The egress address is the source of
+Xray's proxied client TCP/UDP connections. Both can use the same address.
+The server still listens for public connections on one selected address.
+
+The domain needs exactly one A record matching **ingress**, even if other
+public IPv4 addresses are assigned to the server. Egress does not need a
+DNS record. Private, loopback, multicast and inactive interface addresses
+are not choices. With a single public address, the wizard skips these menus
+and preserves ordinary system routing for egress.
+
+For a verified standalone, specify the same pair on `check` and `install`:
+
+```bash
+sudo python3 https-node.py check --domain node.example.com \
+  --bind-ip INGRESS_IPV4 --egress-ip EGRESS_IPV4
+```
+
+Replace both uppercase placeholders with public IPv4 addresses assigned
+to the server. Append `--bind-ip INGRESS_IPV4 --egress-ip EGRESS_IPV4` to
+the bootstrap or standalone installation command above. Omitting
+`--egress-ip` keeps system routing, including for existing states with no
+egress field. This option configures a fresh installation; maintenance
+commands do not change an existing node's addresses.
+
+The installer independently verifies local ownership and a route for the
+selected egress before changing APT, files or services. A route lookup does
+not establish that a provider permits the source address: confirm the
+observed client exit IP after installation. No interface, default gateway,
+SSH or firewall settings are changed.
+
+An explicit egress binds Xray's `direct` outbound with `sendThrough` and
+`sockopt.domainStrategy: ForceIPv4`. IPv6-only destinations are unavailable
+in this mode. System resolver requests, APT, ACME and SSH use their existing
+routing; this setting does not bind all server traffic. See the
+[Xray outbound documentation](https://xtls.github.io/en/config/outbound.html)
+and [Sockopt documentation](https://xtls.github.io/en/config/transports/sockopt.html).
+`status` and `/root/https-node-access.txt` show the configured pair; they do
+not claim an externally measured exit address.
 
 ## Choose the panel access mode
 
@@ -138,7 +184,7 @@ the existing certificate and panel path.
 ## Completion and maintenance
 
 After success, read `/root/https-node-access.txt` locally as root. It contains
-the panel URL, username, password, VLESS link and, in 0.3.0, its plain UTF-8 QR.
+the panel URL, username, password, VLESS link and, in 0.3.1, its plain UTF-8 QR.
 Follow the [panel access guide](PANEL-ACCESS.md) to open the correct URL.
 Keep a verified standalone as `/root/https-node.py` for maintenance; the
 bootstrap removes its temporary downloaded installer. Use the

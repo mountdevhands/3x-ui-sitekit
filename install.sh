@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-TAG='v0.3.0'
-INSTALLER='3x-ui-sitekit-0.3.0.py'
-RUNTIME='3x-ui-sitekit-0.3.0-linux-amd64.tar.gz'
-INSTALLER_SHA256='7ae172a564d07ba1592494452f4704f5f5ff83822df30f372f317c9e1ca41d14'
+TAG='v0.3.1'
+INSTALLER='3x-ui-sitekit-0.3.1.py'
+RUNTIME='3x-ui-sitekit-0.3.1-linux-amd64.tar.gz'
+INSTALLER_SHA256='c15382982fca05ae9eb7340fe5d738bb5ba449404d1f7e0010d70c8a9acf69ae'
 RUNTIME_SHA256='cb2abb5a45b8eee5d30ad0d4e8de6003b088a943ae8f0c2d32af6fec799e787f'
 
 fail() { printf '%s\n' "$*" >&2; exit 1; }
@@ -56,7 +56,7 @@ main() (
                 ((registration+=1)); arguments+=("$option") ;;
             --agree-tos)
                 tos=1; arguments+=("$option") ;;
-            --bind-ip|--transport|--site-theme|--site-title|--site-description|--site-dir|--panel-access|--panel-allow)
+            --bind-ip|--egress-ip|--transport|--site-theme|--site-title|--site-description|--site-dir|--panel-access|--panel-allow)
                 (($#)) && [[ "$1" != --* ]] || fail "$option requires a value."
                 arguments+=("$option" "$1"); shift ;;
             --reuse-stock-nginx|--disable-apt-backports) arguments+=("$option") ;;

@@ -2,8 +2,8 @@
 # Interactive terminal wizard for the pinned SiteKit release.
 
 readonly SITEKIT_SETUP_REPOSITORY='mountdevhands/3x-ui-sitekit'
-readonly SITEKIT_SETUP_TAG='v0.3.0'
-readonly SITEKIT_SETUP_BOOTSTRAP_SHA256='3c59557da649a9e134fb152c253eb142b533b9c0eb468dc55e8e02996ea329db'
+readonly SITEKIT_SETUP_TAG='v0.3.1'
+readonly SITEKIT_SETUP_BOOTSTRAP_SHA256='a0699f7045c6ee69510d02d1d15e50e96d38234220d4e00eceab353ceeee5ad9'
 
 setup_text() {
     if [[ "${setup_lang:-en}" == ru ]]; then printf '%s' "$2"; else printf '%s' "$1"; fi
@@ -21,7 +21,8 @@ setup_cancel() {
 setup_read() {
     local prompt
     prompt=$(setup_text "$1" "$2")
-    if ! IFS= read -r -p "$prompt" REPLY; then setup_cancel 130; fi
+    printf '%s' "$prompt" >&2
+    if ! IFS= read -r REPLY; then setup_cancel 130; fi
     if [[ "$REPLY" == $'\e'* ]]; then setup_cancel 130; fi
 }
 
@@ -113,7 +114,7 @@ setup_input() {
 
 # Arguments: EN prompt, RU prompt, default value, followed by value/EN/RU triples.
 setup_choice() {
-    local message default=$3 number=0 item='' index=0 found=0
+    local message default=$3 number=0 item='' index=0 found=0 menu_height=0
     local -a values=() descriptions=() dialog_items=()
     message=$(setup_text "$1" "$2"); shift 3
     while (($#)); do
@@ -125,8 +126,10 @@ setup_choice() {
             for ((index=0; index<${#values[@]}; index++)); do
                 dialog_items+=("${values[$index]}" "${descriptions[$index]}")
             done
+            menu_height=${#values[@]}
+            (( menu_height <= 5 )) || menu_height=5
             setup_dialog --default-item "$default" --menu "$message" "$setup_height" "$setup_width" \
-                "${#values[@]}" "${dialog_items[@]}" || setup_cancel
+                "$menu_height" "${dialog_items[@]}" || setup_cancel
         else
             printf '%s\n' "$message"
             for ((index=0; index<${#values[@]}; index++)); do
@@ -453,6 +456,8 @@ def public_local_ipv4():
     interfaces = json.loads(result.stdout)
     addresses = set()
     for interface in interfaces:
+        if 'flags' in interface and 'UP' not in interface['flags']:
+            continue
         for row in interface.get('addr_info', []):
             if row.get('family') == 'inet':
                 address = ipaddress.IPv4Address(row['local'])
@@ -461,7 +466,7 @@ def public_local_ipv4():
     return addresses
 
 
-def check_dns_queries(name, lang):
+def checked_public_local_ipv4(lang):
     try:
         local = public_local_ipv4()
     except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, AttributeError):
@@ -470,6 +475,37 @@ def check_dns_queries(name, lang):
     if not local:
         raise DNSRejected(message(lang, 'No global IPv4 is configured on this server. NAT/CDN is unsupported.',
                                   'На сервере нет публичного IPv4 интерфейса. NAT/CDN не поддерживаются.'))
+    return local
+
+
+def check_egress(address, lang):
+    local = checked_public_local_ipv4(lang)
+    if address not in local:
+        raise DNSRejected(message(lang, 'Select a public IPv4 currently assigned to this server.',
+                                  'Выберите публичный IPv4, назначенный этому серверу.'))
+    try:
+        result = subprocess.run(['ip', '-j', '-4', 'route', 'get', '1.1.1.1', 'from', address],
+                                capture_output=True, text=True, check=False, timeout=10)
+        routes = json.loads(result.stdout)
+        if result.returncode or not isinstance(routes, list) or len(routes) != 1 or not isinstance(routes[0], dict):
+            raise ValueError('Invalid route response')
+        route = routes[0]
+        flags = route.get('flags', [])
+        if (route.get('dst') != '1.1.1.1' or route.get('type', 'unicast') != 'unicast'
+                or not isinstance(route.get('dev'), str) or not route['dev'] or route['dev'] == 'lo'
+                or not isinstance(flags, list) or 'linkdown' in flags or route.get('from', address) != address):
+            raise ValueError('No usable source route')
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError, AttributeError):
+        raise DNSRejected(message(lang, f'No usable IPv4 route from {address}. Check the address and routing with your VPS provider.',
+                                  f'Нет доступного IPv4-маршрута с адреса {address}. Проверьте адрес и маршрутизацию у провайдера VPS.')) from None
+    return address
+
+
+def check_dns_queries(name, lang, selected=None):
+    local = checked_public_local_ipv4(lang)
+    if selected is not None and selected not in local:
+        raise DNSRejected(message(lang, 'The selected ingress IPv4 is no longer assigned to this server.',
+                                  'Выбранный входной IPv4 больше не назначен этому серверу.'))
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     resolvers = (('Cloudflare', 'https://cloudflare-dns.com/dns-query'),
                  ('Google', 'https://dns.google/resolve'))
@@ -496,6 +532,9 @@ def check_dns_queries(name, lang):
                 if address not in local:
                     raise DNSRejected(message(lang, f'{label}: A={address}; server IPv4: ',
                                               f'{label}: A={address}; IPv4 сервера: ') + ', '.join(sorted(local)))
+                if selected is not None and address != selected:
+                    raise DNSRejected(message(lang, f'{label}: A={address}; selected ingress IPv4 is {selected}. Update the domain A record or choose its current IP.',
+                                              f'{label}: A={address}; выбран входной IPv4 {selected}. Измените A-запись домена или выберите его текущий IP.'))
                 if expected is not None and expected != address:
                     raise DNSRejected(message(lang, 'Public resolvers disagree on the A record; wait for DNS propagation.',
                                               'Публичные резолверы видят разные A-записи; дождитесь обновления DNS.'))
@@ -511,13 +550,13 @@ def check_dns_queries(name, lang):
     return expected
 
 
-def check_dns(name, lang):
+def check_dns(name, lang, selected=None):
     def expired(_signum, _frame):
         raise DNSDeadline()
     previous = signal.signal(signal.SIGALRM, expired)
     signal.alarm(30)
     try:
-        return check_dns_queries(name, lang)
+        return check_dns_queries(name, lang, selected)
     except DNSDeadline:
         raise DNSRejected(message(lang, 'Public DNS check exceeded 30 seconds. Retry or change the domain.',
                                   'Проверка публичного DNS превысила 30 секунд. Повторите или измените домен.')) from None
@@ -591,7 +630,11 @@ def main(argv):
     elif action == 'allowlist':
         result = allowlist(argv[1])
     elif action == 'dns':
-        result = check_dns(domain_name(argv[1]), argv[2])
+        result = check_dns(domain_name(argv[1]), argv[2], argv[3] if len(argv) > 3 else None)
+    elif action == 'ipv4':
+        result = '\n'.join(sorted(checked_public_local_ipv4(argv[1]), key=ipaddress.IPv4Address))
+    elif action == 'egress':
+        result = check_egress(argv[1], argv[2])
     elif action == 'dialog-pages':
         width, height = map(int, argv[2:4])
         lines = []
@@ -625,7 +668,64 @@ if __name__ == '__main__':
 SITEKIT_SETUP_PYTHON
 }
 
-setup_check_dns() { setup_python dns "$1" "$setup_lang"; }
+setup_check_dns() { setup_python dns "$1" "$setup_lang" "${@:2}"; }
+
+setup_local_ipv4() { setup_python ipv4 "$setup_lang"; }
+
+setup_check_egress() { setup_python egress "$1" "$setup_lang"; }
+
+setup_select_addresses() {
+    local domain=$1 dns_ip=$2 local_result='' address='' selected_result=''
+    local -a addresses=() choices=()
+    egress_ip=''
+    if ! local_result=$(setup_local_ipv4 2>&1); then
+        setup_notice "$local_result" "$local_result"
+        setup_cancel 1
+    fi
+    while IFS= read -r address; do
+        [[ -z "$address" ]] || addresses+=("$address")
+    done <<< "$local_result"
+    if (( ${#addresses[@]} <= 1 )); then return 0; fi
+    for address in "${addresses[@]}"; do choices+=("$address" "$address" "$address"); done
+    while :; do
+        setup_choice $'Ingress IPv4\n\nChoose the address clients will use for the website, HTTPS panel and VLESS. The domain must point to this address.' \
+                     $'Входной IPv4\n\nВыберите адрес для сайта, HTTPS-панели и VLESS. Домен должен указывать на этот адрес.' "$dns_ip" "${choices[@]}"
+        bind_ip=$REPLY
+        while :; do
+            # The initial DNS lookup already validated this exact local address.
+            if [[ "$bind_ip" == "$dns_ip" ]]; then break 2; fi
+            setup_dns_progress
+            if selected_result=$(setup_check_dns "$domain" "$bind_ip" 2>&1); then
+                if [[ "$selected_result" == *$'\n'* ]]; then
+                    selected_result=${selected_result%$'\n'*}
+                    setup_notice "$selected_result" "$selected_result"
+                fi
+                printf 'DNS OK: %s -> %s\n' "$domain" "$bind_ip"
+                break 2
+            fi
+            setup_notice "$selected_result" "$selected_result"
+            setup_choice 'The domain must match the selected ingress IP. What would you like to do?' \
+                         'Домен должен совпадать с входным IP. Что сделать?' i \
+                         i 'Choose another ingress IP' 'Выбрать другой входной IP' \
+                         r 'Check again after updating DNS' 'Проверить снова после изменения DNS' \
+                         c 'Enter another domain' 'Указать другой домен' \
+                         q 'Cancel setup' 'Отменить установку'
+            case "$REPLY" in i) break ;; r) ;; c) return 10 ;; q) setup_cancel ;; esac
+        done
+    done
+    while :; do
+        setup_choice $'Egress IPv4\n\nChoose the source address for client traffic sent by Xray. It may be the same as the ingress IP. IPv6-only destinations will be unavailable. System routing is unchanged.' \
+                     $'Выходной IPv4\n\nВыберите адрес выхода клиентского трафика Xray. Можно использовать входной IP. Ресурсы только с IPv6 будут недоступны. Системные маршруты не изменятся.' "$bind_ip" "${choices[@]}"
+        egress_ip=$REPLY
+        if selected_result=$(setup_check_egress "$egress_ip" 2>&1); then break; fi
+        setup_notice "$selected_result" "$selected_result"
+        setup_choice 'The selected egress IP cannot be used. What would you like to do?' \
+                     'Выбранный выходной IP недоступен. Что сделать?' i \
+                     i 'Choose an egress IP again' 'Выбрать выходной IP снова' \
+                     q 'Cancel setup' 'Отменить установку'
+        if [[ "$REPLY" == q ]]; then setup_cancel; fi
+    done
+}
 
 setup_find_apt_backports() { setup_python apt-backports; }
 
@@ -672,7 +772,7 @@ setup_help() {
 setup_main() (
     set -euo pipefail
     local setup_lang=en lang_selected=0 ui_requested=auto setup_ui=text setup_complete=0 setup_title='Language / Язык'
-    local setup_width=76 setup_height=20 dry_run=0 REPLY='' domain='' bind_ip='' email='' panel=ssh theme=auto transport=xhttp
+    local setup_width=76 setup_height=20 dry_run=0 REPLY='' domain='' bind_ip='' egress_ip='' email='' panel=ssh theme=auto transport=xhttp
     local value allow_text='' status=0 dns_result='' dns_warning='' summary='' panel_label='' allowed_label='' apt_changes=''
     local review_details='' final_note='' final_action=''
     local -a allowed=() registration=() arguments=()
@@ -738,7 +838,11 @@ setup_main() (
                     setup_notice "$dns_warning" "$dns_warning"
                 fi
                 printf 'DNS OK: %s -> %s\n' "$domain" "$bind_ip"
-                break 2
+                if setup_select_addresses "$domain" "$bind_ip"; then break 2; else
+                    status=$?
+                    if (( status == 10 )); then continue 2; fi
+                    setup_cancel "$status"
+                fi
             fi
             setup_notice "$dns_result" "$dns_result"
             setup_choice 'The domain is not ready yet. What would you like to do?' \
@@ -809,7 +913,8 @@ setup_main() (
     fi
     setup_summary_field "$(setup_text 'Release' 'Версия')" "$SITEKIT_SETUP_TAG"
     setup_summary_field "$(setup_text 'Domain' 'Домен')" "$domain"
-    setup_summary_field 'IPv4' "$bind_ip"
+    setup_summary_field "$(setup_text 'Ingress IPv4' 'Входной IPv4')" "$bind_ip"
+    setup_summary_field "$(setup_text 'Egress IPv4' 'Выходной IPv4')" "${egress_ip:-$(setup_text '(system routing)' '(системная маршрутизация)')}"
     setup_summary_field 'Email' "${email:-$(setup_text '(without email)' '(без email)')}"
     setup_summary_field "$(setup_text 'Panel' 'Панель')" "$panel_label"
     setup_summary_field "$(setup_text 'Allowed clients' 'Доступ клиентов')" "$allowed_label"
@@ -837,6 +942,7 @@ setup_main() (
 
     arguments=(--repository "$SITEKIT_SETUP_REPOSITORY" --domain "$domain" --bind-ip "$bind_ip"
                "${registration[@]}" --agree-tos --panel-access "$panel" --site-theme "$theme" --transport "$transport")
+    if [[ -n "$egress_ip" ]]; then arguments+=(--egress-ip "$egress_ip"); fi
     if [[ -n "$apt_changes" ]]; then arguments+=(--disable-apt-backports); fi
     if [[ -n "$allow_text" ]]; then
         for value in "${allowed[@]}"; do arguments+=(--panel-allow "$value"); done
