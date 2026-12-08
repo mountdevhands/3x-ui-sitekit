@@ -3,7 +3,7 @@
 English · [Русский](INSTALL.ru.md)
 
 This source candidate targets **v0.3.1** and has been installed on a two-address
-test VPS. External egress verification is pending. Its GitHub download commands work only after release
+test VPS. A phone check showed the selected public egress IPv4. Its GitHub download commands work only after release
 assets appear in [GitHub Releases](https://github.com/mountdevhands/3x-ui-sitekit/releases).
 Stable v0.3.0 does not include egress selection.
 

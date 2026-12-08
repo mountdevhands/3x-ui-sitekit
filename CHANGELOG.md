@@ -16,7 +16,7 @@ English · [Русский](CHANGELOG.ru.md)
 - Save the selected egress in state and display the configured ingress/egress
   in status, the installation summary and the private access file.
 - Runtime dependencies are unchanged. HTTPS and VLESS passed on a two-address VPS.
-  External TCP/UDP source verification and publication are pending.
+  A phone check showed the selected public egress IPv4.
 
 ## 0.3.0 — stable release
 

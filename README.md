@@ -8,7 +8,8 @@ generated content.
 
 **0.3.1 (local candidate for stable release).** This source adds separate ingress and egress IPv4
 selection on servers with multiple public addresses. An installation on a two-address VPS passed HTTPS and VLESS checks.
-External TCP/UDP source-address verification is pending. The download commands below are
+The operator confirmed the selected public egress IPv4 from a phone.
+External TCP and UDP observations by protocol are pending. The download commands below are
 prepared for `v0.3.1` and work only after its assets are published in
 [GitHub Releases](https://github.com/mountdevhands/3x-ui-sitekit/releases).
 The published stable release remains **0.3.0**, without egress selection.

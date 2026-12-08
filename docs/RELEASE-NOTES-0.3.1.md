@@ -40,8 +40,9 @@ production ACME ran normally. HTTPS returned 200 with a trusted certificate.
 nginx listened on the selected ingress. Saving the existing template through
 the panel API and restarting the test panel retained the egress binding.
 An external macOS Xray client fetched the correct site file over VLESS/XHTTP.
-The phone QR decoded to the exact client connection URI.
+The phone QR decoded to the exact client connection URI. After connecting
+from a phone, the operator reported seeing the selected public egress IPv4.
 
-Public TCP and UDP source-address observation at a separate receiver remains
-open. Renewal and reboot were not exercised in this acceptance. Runtime bytes
+The phone check did not identify its transport protocol. Separate observations
+of the TCP and UDP source addresses at a controlled external receiver remain open. Renewal and reboot were not exercised in this acceptance. Runtime bytes
 match v0.3.0. Qualification of proposed dependency updates is separate.
