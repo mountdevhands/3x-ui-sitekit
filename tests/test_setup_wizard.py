@@ -17,6 +17,7 @@ import signal
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import termios
 import time
@@ -281,7 +282,9 @@ class WizardPTY(unittest.TestCase):
                     and 'IPv4' in call['argv'][call['argv'].index('--menu') + 1]]
         self.assertEqual(len(ip_menus), 2)
         for call in ip_menus:
-            self.assertEqual(call['argv'][call['argv'].index('--default-item') + 1], ADDRESS)
+            options = call['argv']
+            self.assertEqual(options[options.index('--default-item') + 1], ADDRESS)
+            self.assertEqual(options[options.index('--menu') + 5:], [ADDRESS, '', SECOND_ADDRESS, ''])
         self.assertEqual(argv[argv.index('--egress-ip') + 1], SECOND_ADDRESS)
         self.assertEqual(actions.count('execute'), 1)
 
@@ -503,6 +506,26 @@ class WizardPTY(unittest.TestCase):
 class RealWhiptailPTY(unittest.TestCase):
     """Exercise the native widgets at 72x22, with no downloads or installer execution."""
 
+    def read_frame(self, master, transcript, markers=(), *, timeout=4):
+        frame = bytearray()
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            if not select.select([master], [], [], 0.05)[0]:
+                continue
+            try:
+                chunk = os.read(master, 65536)
+            except OSError as exc:
+                if exc.errno != errno.EIO:
+                    raise
+                break
+            if not chunk:
+                break
+            frame.extend(chunk)
+            transcript.extend(chunk)
+            if any(marker in frame for marker in markers):
+                break
+        return bytes(frame)
+
     def run_at_install(self, action):
         with tempfile.TemporaryDirectory(prefix='sitekit-whiptail-') as temporary:
             trace = Path(temporary) / 'trace'
@@ -537,28 +560,14 @@ exec {real_whiptail} "$@"
             transcript = bytearray()
 
             def wait_for(marker, *, allow_exit=False):
-                frame = bytearray()
-                deadline = time.monotonic() + 4
-                while time.monotonic() < deadline:
-                    if not select.select([master], [], [], 0.05)[0]:
-                        continue
-                    try:
-                        chunk = os.read(master, 65536)
-                    except OSError as exc:
-                        if exc.errno != errno.EIO:
-                            raise
-                        break
-                    if not chunk:
-                        break
-                    frame.extend(chunk)
-                    transcript.extend(chunk)
-                    markers = (marker,) if isinstance(marker, bytes) else marker
-                    if any(value in frame for value in markers):
-                        return bytes(frame)
+                markers = (marker,) if isinstance(marker, bytes) else marker
+                frame = self.read_frame(master, transcript, markers)
+                if any(value in frame for value in markers):
+                    return frame
                 if allow_exit:
                     # The PTY may close just before waitpid reports the child exit.
                     process.wait(timeout=2)
-                    return bytes(frame)
+                    return frame
                 self.fail(f'Missing {marker!r} in whiptail output: {bytes(transcript)!r}')
 
             try:
@@ -634,6 +643,96 @@ exec {real_whiptail} "$@"
                 self.assertEqual(status == 0, action == 'no')
                 self.assertEqual(actions, ['dns:' + DOMAIN] + (['dialog-error'] if action == 'error' else []))
                 self.assertEqual(argv, [])
+
+    def run_ip_menus(self, language, selections, expected, *, single=False):
+        # Stop just before the certificate prompt and report the values returned by
+        # the real wizard. DNS and route lookups still use the standard fixture.
+        harness = HARNESS.replace('setup_main "$@"', r'''
+eval "$(declare -f setup_input | sed '1s/setup_input/setup_original_input/')"
+setup_input() {
+    if [[ "$1" == 'Certificate email'* ]]; then
+        printf '\nSELECTED:%s:%s\n' "$bind_ip" "$egress_ip"
+        exit 0
+    fi
+    setup_original_input "$@"
+}
+setup_main "$@"
+''')
+        with tempfile.TemporaryDirectory(prefix='sitekit-whiptail-ip-') as temporary:
+            trace = Path(temporary) / 'trace'
+            args = Path(temporary) / 'args'
+            locale = 'en_US.UTF-8' if sys.platform == 'darwin' else 'C.UTF-8'
+            env = {**os.environ, 'TERM': 'xterm-256color', 'LC_ALL': locale,
+                   'TEST_TRACE': str(trace), 'TEST_ARGS': str(args), 'TEST_APT_BACKPORTS': '',
+                   'TEST_LOCAL_IPV4': ADDRESS if single else f'{ADDRESS}\n{SECOND_ADDRESS}', 'TEST_SELECTED_DNS_MATCH': '1'}
+            master, slave = pty.openpty()
+            fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack('HHHH', 22, 72, 0, 0))
+            process = subprocess.Popen(['bash', '-c', harness, 'wizard-fixture', str(SCRIPT), '--ui', 'dialog', '--lang', language],
+                                       stdin=slave, stdout=slave, stderr=slave, env=env, start_new_session=True)
+            os.close(slave)
+            capture = bytearray()
+
+            def wait_for(marker):
+                marker = marker.encode()
+                frame = self.read_frame(master, capture, (marker,), timeout=6)
+                self.assertIn(marker, frame, bytes(capture))
+                return frame
+
+            next_button, cancel_button = (('<Далее>', '<Отмена>') if language == 'ru' else ('<Next>', '<Cancel>'))
+            titles = ('Входной IPv4', 'Выходной IPv4') if language == 'ru' else ('Ingress IPv4', 'Egress IPv4')
+            try:
+                wait_for(next_button)
+                os.write(master, b'\r')
+                wait_for(cancel_button)
+                os.write(master, DOMAIN.encode() + b'\r')
+                for title, keys in zip(titles, selections):
+                    frame = wait_for(cancel_button)
+                    self.assertIn(title.encode(), frame)
+                    frame = frame[frame.index(title.encode()):]
+                    for address in (ADDRESS, SECOND_ADDRESS):
+                        self.assertEqual(frame.count(address.encode()), 1, frame)
+                    os.write(master, keys)
+                output = self.read_frame(master, capture, timeout=6)
+                status = process.wait(timeout=2)
+            finally:
+                if process.poll() is None:
+                    os.killpg(process.pid, signal.SIGKILL)
+                    process.wait()
+                os.close(master)
+            self.assertFalse(args.exists())
+            actions = trace.read_text().splitlines()
+            if expected is None:
+                self.assertEqual(status, 130 if selections[-1] == b'\x1b' else 0, output)
+                self.assertEqual(actions, ['dns:' + DOMAIN])
+                self.assertNotIn(b'SELECTED:', output)
+            else:
+                self.assertEqual(status, 0, output)
+                self.assertIn(f'SELECTED:{expected[0]}:{expected[1]}'.encode(), output.splitlines())
+                if single:
+                    self.assertEqual(actions, ['dns:' + DOMAIN])
+                    for title in titles:
+                        self.assertNotIn(title.encode(), output)
+
+    def test_ip_menus_72x22_english_and_russian(self):
+        enter = b'\r'
+        cancel = b'\t\t\r'  # Advance through Next to Cancel from the focused list.
+        for language in ('en', 'ru'):
+            for name, keys, expected in (
+                ('default', (enter, enter), (ADDRESS, ADDRESS)),
+                ('select', (b'\x1bOB' + enter, b'\x1bOA' + enter), (SECOND_ADDRESS, ADDRESS)),
+                ('cancel ingress', (cancel,), None),
+                ('cancel egress', (enter, cancel), None),
+                ('one address', (), (ADDRESS, '')),
+            ):
+                with self.subTest(language=language, scenario=name):
+                    self.run_ip_menus(language, keys, expected, single=name == 'one address')
+
+    @unittest.skipUnless(sys.platform.startswith('linux'), 'native Esc check requires a Linux terminal')
+    def test_ip_menu_escape_on_linux(self):
+        for language in ('en', 'ru'):
+            for menu, keys in (('ingress', (b'\x1b',)), ('egress', (b'\r', b'\x1b'))):
+                with self.subTest(language=language, menu=menu):
+                    self.run_ip_menus(language, keys, None)
 
 
 class SyntheticDNS(unittest.TestCase):

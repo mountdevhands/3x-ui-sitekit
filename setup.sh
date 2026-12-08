@@ -113,6 +113,7 @@ setup_input() {
 }
 
 # Arguments: EN prompt, RU prompt, default value, followed by value/EN/RU triples.
+# An empty description shows only the value in either UI.
 setup_choice() {
     local message default=$3 number=0 item='' index=0 found=0 menu_height=0
     local -a values=() descriptions=() dialog_items=()
@@ -133,7 +134,7 @@ setup_choice() {
         else
             printf '%s\n' "$message"
             for ((index=0; index<${#values[@]}; index++)); do
-                printf '  %s) %s' "$((index+1))" "${descriptions[$index]}"
+                printf '  %s) %s' "$((index+1))" "${descriptions[$index]:-${values[$index]}}"
                 if [[ "${values[$index]}" == "$default" ]]; then printf '  [%s]' "$(setup_text 'default' 'по умолчанию')"; fi
                 printf '\n'
             done
@@ -686,7 +687,7 @@ setup_select_addresses() {
         [[ -z "$address" ]] || addresses+=("$address")
     done <<< "$local_result"
     if (( ${#addresses[@]} <= 1 )); then return 0; fi
-    for address in "${addresses[@]}"; do choices+=("$address" "$address" "$address"); done
+    for address in "${addresses[@]}"; do choices+=("$address" '' ''); done
     while :; do
         setup_choice $'Ingress IPv4\n\nChoose the address clients will use for the website, HTTPS panel and VLESS. The domain must point to this address.' \
                      $'Входной IPv4\n\nВыберите адрес для сайта, HTTPS-панели и VLESS. Домен должен указывать на этот адрес.' "$dns_ip" "${choices[@]}"
