@@ -2,7 +2,9 @@
 
 English · [Русский](INSTALL.ru.md)
 
-Download the wizard from the [stable v0.3.2 release](https://github.com/mountdevhands/3x-ui-sitekit/releases/tag/v0.3.2). On servers with several public IPv4 addresses, you can select the ingress and egress addresses separately.
+> **Local build 0.4.0.** [Verify files and install on a clean host](RELEASE-NOTES-0.4.0.md) · [Upgrade v0.3.2 or roll back](UPDATE.md). Use GitHub download commands only after the v0.4.0 assets are published.
+
+On a host with multiple public IPv4 addresses, ingress and egress can be chosen independently.
 
 Use Ubuntu 26.04 amd64, system CPython 3.14, systemd, available TCP ports
 80/443, and a public IPv4 directly assigned to the VPS interface. Point one
@@ -88,7 +90,7 @@ The installer generates the password, VLESS UUID and random panel path.
 
 ## Install with explicit arguments
 
-For automation, download the pinned 0.3.2 bootstrap, verify its SHA-256, and
+For automation, download the pinned 0.4.0 bootstrap, verify its SHA-256, and
 supply the settings explicitly. This example requires `curl`, `sha256sum`
 and `sudo`; when running as root, omit `sudo`. Replace the domain and email.
 Pass `--agree-tos` only after accepting the ACME provider's terms.
@@ -105,9 +107,9 @@ image where that pocket is enabled.
     --proto '=https' --proto-redir '=https' \
     --connect-timeout 10 --max-time 60 --retry 2 --retry-max-time 90 \
     --output "$sitekit_download/install.sh" \
-    'https://github.com/mountdevhands/3x-ui-sitekit/releases/download/v0.3.2/install.sh'
+    'https://github.com/mountdevhands/3x-ui-sitekit/releases/download/v0.4.0/install.sh'
   printf '%s  %s\n' \
-    'b1f10b8857b0e9370590c933b6cb6cc4c0136cc7a4c486c5cbad933865c94e98' "$sitekit_download/install.sh" |
+    '91c03cfa975c033ff724ce4625fbcdc8f9f3802c16eef858c311398d9de81e72' "$sitekit_download/install.sh" |
     sha256sum --check --strict
   sudo bash "$sitekit_download/install.sh" \
     --repository mountdevhands/3x-ui-sitekit \
@@ -181,7 +183,7 @@ the existing certificate and panel path.
 ## Completion and maintenance
 
 After success, read `/root/https-node-access.txt` locally as root. It contains
-the panel URL, username, password, VLESS link and, in 0.3.2, its plain UTF-8 QR.
+the panel URL, username, password, VLESS link and, in 0.4.0, its plain UTF-8 QR.
 Follow the [panel access guide](PANEL-ACCESS.md) to open the correct URL.
 Keep a verified standalone as `/root/https-node.py` for maintenance; the
 bootstrap removes its temporary downloaded installer. Use the

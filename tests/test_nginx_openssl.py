@@ -61,6 +61,7 @@ class NginxOpenSSLTests(unittest.TestCase):
                 mock.patch.object(Path, "read_text", return_value=""), \
                 mock.patch.object(core, "verify_nginx_openssl_maps"):
             for identity, hashes in [(core.SECURITY_APPROVED_BUNDLE, core.NGINX_OPENSSL_SHA256),
+                                     (core.SECURITY_031_BUNDLE, core.NGINX_OPENSSL_SHA256),
                                      (core.SECURITY_RC4_BUNDLE, core.RC4_NGINX_OPENSSL_SHA256)]:
                 state = {"nginx_openssl": "managed", "release_version": identity[0], "release_sha256": identity[1]}
                 self.assertEqual(core.verify_running_nginx_openssl(state)["sha256"], hashes)

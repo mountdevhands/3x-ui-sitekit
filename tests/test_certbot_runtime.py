@@ -67,7 +67,7 @@ class CertbotPayloadTests(unittest.TestCase):
         old = (security_policy.SECURITY_BLOCKED_BUNDLE_VERSION, security_policy.SECURITY_BLOCKED_BUNDLE_SHA256)
         evaluate = security_policy.evaluate_pinned_release
         with mock.patch.object(security_policy, "SECURITY_APPROVED_BUNDLE", approved):
-            self.assertEqual(evaluate(*approved, today="2026-11-23")["status"], "PASS")
-            self.assertEqual(evaluate("fixture", "b" * 64, today="2026-11-23")["status"], "UNKNOWN")
-            self.assertEqual(evaluate(*approved, today="2026-12-23")["status"], "STALE")
-            self.assertEqual(evaluate(*old, today="2026-11-23")["status"], "BLOCKED")
+            self.assertEqual(evaluate(*approved, today="2026-12-21")["status"], "PASS")
+            self.assertEqual(evaluate("fixture", "b" * 64, today="2026-12-21")["status"], "UNKNOWN")
+            self.assertEqual(evaluate(*approved, today="2027-01-20")["status"], "STALE")
+            self.assertEqual(evaluate(*old, today="2026-12-21")["status"], "BLOCKED")

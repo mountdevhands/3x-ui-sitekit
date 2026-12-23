@@ -9,19 +9,65 @@
 Результат относится к правилам в `src/security_policy.py`, полным версиям
 дистрибутивных пакетов и конкретному SHA-256 runtime.
 
-Версия политики: `https-node-curated-2026-11-23`. Срок действия:
-до 23 декабря 2026, 00:00 UTC. После истечения новые `install` и
-`update-nginx` требуют обновления политики; работающий сервис из-за этого
-не выключается. Неизвестные ветки и неподтверждённые backports не считаются
-исправленными только потому, что номер версии больше.
+Политика `https-node-curated-2026-12-21` действует с 21 декабря 2026 года
+до **20 января 2027 года, 00:00 UTC**. Ровно в этот момент статус меняется
+на STALE. Новые `install`, `update-nginx`, `update-runtime` и ручной
+`rollback-runtime` блокируются. Работающие службы
+продолжают работу. Дата раньше дня проверки даёт UNKNOWN.
+
+[USN-9796-1](https://ubuntu.com/security/notices/USN-9796-1) от 14 декабря
+и подписанные индексы Canonical подтверждают следующие версии.
+
+| Ubuntu | Точная версия исходного и двоичных пакетов nginx |
+| --- | --- |
+| 26.04 LTS (resolute) | `1.28.3-2ubuntu1.16` |
+| 24.04 LTS (noble) | `1.24.0-2ubuntu7.23` |
+
+Новая установка поддерживается только на Ubuntu 26.04 amd64. APT устанавливает
+`nginx` и требуемый им `nginx-common` той же версии. Обслуживание проверяет
+также остальные установленные пакеты из исходника `nginx`, включая
+`libnginx-mod-stream`, если он есть. Более ранние ревизии в этой ветке
+блокируются. Будущие ревизии, чужие ветки и неподтверждённые пересборки
+дают UNKNOWN. [Debian](https://security-tracker.debian.org/tracker/source-package/nginx)
+оставляет открытые проблемы в `1.22.1-9+deb12u12` и `1.26.3-3+deb13u12`.
+Подтверждённой версии для Debian 12 и 13 в этой политике нет.
+
+Для 26.04 Canonical по-прежнему отмечает
+[CVE-2026-141135](https://ubuntu.com/security/CVE-2026-141135).
+Штатный шаблон использует TCP без QUIC, OCSP stapling и проверки OCSP
+клиентских сертификатов. Политика не считает эту CVE исправленной.
+`security-check` и `update-nginx` сверяют конфигурацию на диске с шаблоном.
+Расхождение требует отдельной проверки. Файл остаётся без изменений.
+Для PASS нужны оба пакета и совпадение исполняемого файла master-процесса
+с установленным nginx. Старый master можно заменить через `update-nginx`.
+
+Архивы RC2, RC4 и runtime 0.3.1, включая копию из v0.3.2, содержат Go 1.27.4.
+[Декабрьские исправления Go](https://go.dev/doc/devel/release#go1.27.minor)
+включают [GO-2026-7038](https://pkg.go.dev/vuln/GO-2026-7038).
+Эти архивы получают BLOCKED. На таком узле `update-nginx` по-прежнему доступен,
+но общий `security-check` вернёт 2 даже после успешного обновления nginx.
+[USN-9809-1](https://ubuntu.com/security/notices/USN-9809-1) меняет выбор
+кривой в системном Certbot. Он не подтверждает исправление webroot
+в `4.0.0-4ubuntu0.1`. Список разрешённых backport для Certbot остаётся пустым.
 
 Коды возврата `security-check`: 0 — данные соответствуют этой политике;
 2 — BLOCKED, UNKNOWN или STALE; 1 — ошибка выполнения. PASS не означает,
 что вся ОС или каждый путь исполнения проверены на все известные CVE.
 
+23 декабря перепроверены подписанные индексы resolute-security. Срок политики не продлён.
+Для чистой установки используйте `3x-ui-sitekit-0.4.0-linux-amd64.tar.gz`
+с SHA-256 `798224d7b717e9638e6dc4d378cd4d7cc120183537c8fc92c6ef805ccd13310c`.
+Из исходников 3x-ui v3.13.0 и Xray v26.12.22 собраны два файла на Go 1.27.5.
+Готовый архив upstream для amd64 заблокирован. Его Xray содержит Pion DTLS
+v3.1.5 из диапазона [GO-2026-7069](https://pkg.go.dev/vuln/GO-2026-7069).
+В [проверенной сборке](dependencies/REBUILD.txt) обе программы используют v3.1.16.
+Команда `update-nginx` и замена standalone оставляют runtime без изменений.
+
+Для перехода с v0.3.2 используйте [`update-runtime`](docs/UPDATE.ru.md). Проверяются SHA-256 обоих исполняемых файлов. Незавершённая миграция блокирует положительный результат. Откат возвращает и блокировку Go 1.27.4.
+
 ## OpenSSL для nginx и Certbot
 
-При новой установке 0.3.1 и 0.3.2 nginx и Certbot используют отдельные копии
+При новой установке 0.3.1, 0.3.2 и 0.4.0 nginx и Certbot используют отдельные копии
 финальной OpenSSL 3.5.10 LTS. Порядок проверки подписи, отпечаток ключа и
 SHA-256 исходников приведены в [REBUILD.txt](dependencies/REBUILD.txt).
 Для Certbot/ACME 5.10.0, cryptography 50.0.2 и pyOpenSSL 26.4.0 используются
@@ -30,9 +76,10 @@ SHA-256 исходников приведены в [REBUILD.txt](dependencies/RE
 RC4 содержит исправления восьми CVE из бюллетеней OpenSSL от 10 и
 17 ноября 2026 года в закреплённом commit `20d13b0` ветки `openssl-3.5`.
 Точные fix-коммиты и исходные хеши приведены в `dependencies/`.
-Для Ubuntu 26.04 проверенный кандидат `openssl` и `libssl3t64` имел
-source/binary-версию `3.5.5-1ubuntu3.7`. На дату проверки Ubuntu ещё
-оценивала указанные ноябрьские CVE для этой серии.
+В ноябре 2026 года системные пакеты Ubuntu 26.04 `openssl` и `libssl3t64`
+проверялись на версии `3.5.5-1ubuntu3.7`. В индексе resolute-security
+amd64 за 20 декабря указана `3.5.5-1ubuntu3.8`. Это версии системных
+пакетов, которые обслуживаются отдельно от библиотек SiteKit.
 
 Управляемый nginx загружает отдельный экземпляр двух библиотек из
 `/opt/https-node/nginx-openssl/lib`. Установщик проверяет отдельный
@@ -68,8 +115,9 @@ ACME accounts, реальные VLESS-ссылки или checkpoints. Сохр�
 
 ## Первичные источники правил
 
-- [Ubuntu nginx notice](https://ubuntu.com/security/notices/USN-9182-1)
-- [Ubuntu OpenSSL notice](https://ubuntu.com/security/notices/USN-8861-1)
+- [nginx security advisories](https://nginx.org/en/security_advisories.html)
+- [Ubuntu nginx notice](https://ubuntu.com/security/notices/USN-9796-1)
+- [Ubuntu OpenSSL notice](https://ubuntu.com/security/notices/USN-9466-1)
 - [Certbot advisory](https://github.com/certbot/certbot/security/advisories/GHSA-9qv6-9g6h-3x7x)
 - [OpenSSL 10 ноября](https://openssl-library.org/news/secadv/20261110.txt)
 - [OpenSSL 17 ноября](https://openssl-library.org/news/secadv/20261117.txt)

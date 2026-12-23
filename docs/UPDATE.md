@@ -2,41 +2,111 @@
 
 English · [Русский](UPDATE.ru.md)
 
-On a running node, check `status`, save a [backup](BACKUP.md), and obtain
-the matching standalone with a trusted SHA-256. If the bootstrap's temporary
-installer is gone, follow [Get a maintenance installer](PANEL-ACCESS.md#get-a-maintenance-installer)
-to download, verify and save the 0.3.2 standalone before running maintenance
-commands. It includes the QR refresh option below.
+## Upgrade standalone v0.3.2 to 0.4.0
+
+Use a managed Ubuntu 26.04 amd64 installation with CPython 3.14, managed
+OpenSSL and Certbot, original binaries and `ready/complete` state.
+The directory `/var/lib/https-node` must support rename. Both commands
+reject mounts on or under this directory, including bind mounts.
+Schedule downtime for panel and Xray connections. Take a separate
+[backup](BACKUP.md) first. Use `install` only on a [clean host](RELEASE-NOTES-0.4.0.md).
+
+### 1. Verify the inputs
+
+Open Bash in the directory containing both local 0.4.0 files. Compare
+against a trusted copy of this guide. Stop on any mismatch. Substitute
+the exact installed domain in the same shell session.
+
+<!-- sitekit-release-sha256: installer -->
+```bash
+tool=./3x-ui-sitekit-0.4.0.py
+archive=./3x-ui-sitekit-0.4.0-linux-amd64.tar.gz
+printf '%s  %s\n' '7ab1e198012b14e578ee1bcb9af4334211587c594b6a90b01514b3e366017145' "$tool" | sha256sum --strict -c -
+```
+<!-- /sitekit-release-sha256 -->
 
 ```bash
-sudo python3 https-node.py security-check
-sudo python3 https-node.py update-nginx --confirm-domain node.example.com
-sudo python3 https-node.py status
+printf '%s  %s\n' '798224d7b717e9638e6dc4d378cd4d7cc120183537c8fc92c6ef805ccd13310c' "$archive" | sha256sum --strict -c -
 ```
 
-`update-nginx` checks candidates from signed Ubuntu pockets and builds a
-plan containing only binaries from the `nginx` source package. It then
-checks the running process and TLS. If the executable already satisfies
-the policy, it may finish without restarting. The private checkpoint
-contains the package plan and diagnostic information. On failure, inspect
-that checkpoint and dpkg state first; an APT transaction may need separate
-recovery.
+```bash
+domain=node.example.test
+sudo python3 -B "$tool" status
+sudo python3 -B "$tool" security-check
+```
 
-The panel, Xray, Certbot and pinned OpenSSL are updated by a separate
-candidate with a verified migration procedure. `install` is for a clean
-host. Use [`panel-access`](PANEL-ACCESS.md) to change panel access on an
-existing node.
+SiteKit v0.3.2 shipped the 0.3.1 runtime. The old policy expired at
+00:00 UTC on 23 December 2026. Use the new standalone for all commands.
+The 0.4.0 policy expires at 00:00 UTC on 20 January 2027.
+
+### 2. Only if nginx needs updating
+
+For `1.28.3-2ubuntu1.14`, update nginx first. Ubuntu 26.04 requires
+exactly `1.28.3-2ubuntu1.16`, including `nginx-common` and any installed
+`libnginx-mod-stream`. Use signed Ubuntu sources. Skip this step if
+already verified. Review the saved plan and dpkg separately on APT failure.
+
+```bash
+sudo python3 -B "$tool" update-nginx --confirm-domain "$domain"
+sudo python3 -B "$tool" status
+sudo python3 -B "$tool" security-check
+```
+
+Once nginx passes, expect exit 2 **only** for `bundle_go_stdlib`
+(Go 1.27.4) before migration. Stop on any other blocker, UNKNOWN or STALE.
+
+### 3. Migrate
+
+```bash
+sudo python3 -B "$tool" update-runtime --confirm-domain "$domain" --release-archive "$archive"
+sudo python3 -B "$tool" status
+sudo python3 -B "$tool" security-check
+```
+
+Keep the `runtime-…` identifier printed after `Runtime checkpoint`.
+The command stops the panel, copies data including SQLite and its
+journals to `/root/https-node-checkpoints/<ID>` and runs `x-ui migrate`
+as the service account. Outbound settings are rewritten once.
+Check `status`, a zero `security-check` exit, HTTPS, panel access and
+a test client connection. Repeating the command verifies the installed
+runtime. The new runtime record is separate from the original node state.
+
+### 4. Roll back if needed
+
+Manual `rollback-runtime` requires a current policy, verified nginx,
+OpenSSL and Certbot, and an inactive renewal job. At 00:00 UTC on 20 January
+2027 this standalone also blocks manual rollback. Preserve the checkpoint
+and resolve any failed checks. After expiry you will need a reviewed tool
+compatible with the checkpoint or a [separate backup](BACKUP.md).
+
+A failed migration attempts automatic recovery. For interrupted recovery
+or an explicit rollback, enter the ID from that operation. This replaces
+the active database and both executables. Changes to credentials, traffic
+counters and other writes since the snapshot are excluded from the restored
+DB. Protect the displaced files in `/var/lib/.sitekit-restore-*/displaced`
+as private backup data. Checkpoints and displaced files remain after `uninstall`.
+
+```bash
+read -r -p 'Runtime checkpoint: ' checkpoint
+sudo python3 -B "$tool" rollback-runtime --confirm-domain "$domain" --checkpoint "$checkpoint"
+sudo python3 -B "$tool" status
+sudo python3 -B "$tool" security-check
+```
+
+Check HTTPS and a client connection. Expect the 0.3.1 runtime and exit 2
+for Go 1.27.4 again. Rollback leaves nginx packages, certificates and site
+configuration in place. Never run old binaries against the migrated database.
 
 ## Refresh the access file with a QR code
 
-This option is included in **0.3.2**. Obtain the
+This option is included in **0.4.0**. Obtain the
 [verified maintenance installer](PANEL-ACCESS.md#get-a-maintenance-installer),
-or run `python3 -B build.py` from the matching source root. The 0.3.2
+or run `python3 -B build.py` from the matching source root. The 0.4.0
 standalone SHA-256 is:
 
 <!-- sitekit-release-sha256: installer -->
 ```text
-5d2208f4402cc81efc1e290228e3618665be6352bcdf00195e2304756c210e90
+7ab1e198012b14e578ee1bcb9af4334211587c594b6a90b01514b3e366017145
 ```
 <!-- /sitekit-release-sha256 -->
 
@@ -54,6 +124,6 @@ panel URL, username, password, UUID, database, site or certificate. It
 prints only the saved path. A QR generation failure leaves the previous
 access file unchanged. Use `credentials --qr` for a read-only display.
 
-New 0.3.2 installations use private OpenSSL 3.5.10 LTS for nginx and Certbot.
+New 0.4.0 installations use private OpenSSL 3.5.10 LTS for nginx and Certbot.
 Refreshing credentials on an existing node keeps its installed libraries.
 The [security policy](../SECURITY.md) records the scope and expiry of the package checks.

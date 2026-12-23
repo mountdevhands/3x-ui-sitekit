@@ -7,11 +7,11 @@ A merge to `main` publishes source code. A tagged GitHub Release publishes
 installable assets. The wizard, bootstrap, standalone and documentation must
 refer to the same version and exact hashes before those assets are published.
 
-## Build inputs for 0.3.2
+## Build inputs for 0.4.0
 
-- A reviewed source checkout with `APP_VERSION = "0.3.2"` in
+- A reviewed source checkout with `APP_VERSION = "0.4.0"` in
   `src/installer_core.py`.
-- The approved v0.3.1 runtime archive, reused byte for byte, and the six
+- The approved 0.4.0 runtime archive, and the six
   dependency source archives from `dependencies/SOURCE-ARCHIVES.sha256`. See
   [REBUILD.txt](../dependencies/REBUILD.txt) for the runtime recipe.
 - Release notes and qualification evidence for the exact artifacts.
@@ -23,10 +23,10 @@ and a new output directory:
 
 ```bash
 python3 -B tools/package_release.py \
-  --runtime /path/to/3x-ui-sitekit-0.3.1-linux-amd64.tar.gz \
+  --runtime /path/to/3x-ui-sitekit-0.4.0-linux-amd64.tar.gz \
   --source-archives-dir /path/to/dependency-source-root \
-  --output /path/to/3x-ui-sitekit-0.3.2-release \
-  --notes docs/RELEASE-NOTES-0.3.2.md \
+  --output /path/to/3x-ui-sitekit-0.4.0-release \
+  --notes docs/RELEASE-NOTES-0.4.0.md \
   --sync-source
 ```
 
@@ -42,11 +42,11 @@ The release contains these seven assets:
 
 | Asset | Content |
 | --- | --- |
-| `3x-ui-sitekit-0.3.2.py` | Complete standalone installer and maintenance CLI |
-| `3x-ui-sitekit-0.3.2-linux-amd64.tar.gz` | Exact approved dependency runtime |
+| `3x-ui-sitekit-0.4.0.py` | Complete standalone installer and maintenance CLI |
+| `3x-ui-sitekit-0.4.0-linux-amd64.tar.gz` | Exact approved dependency runtime |
 | `setup.sh` | Interactive English/Russian wizard |
 | `install.sh` | Version-pinned bootstrap with explicit CLI arguments |
-| `3x-ui-sitekit-0.3.2-source.zip` | Project sources and the verified dependency source archives |
+| `3x-ui-sitekit-0.4.0-source.zip` | Project sources and the verified dependency source archives |
 | `RELEASE-NOTES.md` | Changes, validation and remaining limitations |
 | `SHA256SUMS` | Hashes of the six other release files |
 
@@ -70,7 +70,7 @@ sha256sum --check --strict SHA256SUMS.txt
 ```
 
 Verify the release `SHA256SUMS` from inside its output directory. Confirm that
-`setup.sh` names `v0.3.2` and hashes the packaged `install.sh`; the latter
+`setup.sh` names `v0.4.0` and hashes the packaged `install.sh`; the latter
 must name and hash the packaged standalone and runtime. The README's setup
 hash and maintenance-installer hash must match those same files.
 
@@ -89,13 +89,17 @@ or a host explicitly prepared for a fresh installation.
 ## Publish and verify
 
 Commit the reviewed generated source changes and check the exact commit's CI
-result. After publication is authorized, create a new `v0.3.2` tag and a stable release on that commit, then
+result. Record public HTTPS issuance and renewal, service recovery after
+reboot and the v0.3.2 upgrade and rollback. Record GO or NO-GO for that
+commit and its exact asset hashes. Keep local builds private until every
+required result passes and publication is authorized. For a GO, create
+the `v0.4.0` tag and a stable release on that commit, then
 upload all seven generated assets. Keep prior tags and release assets intact.
 A release with missing assets is not a working installation source.
 
 Download the published assets without authentication and verify all six
 manifest entries. Confirm that the documented startup command points to the
-published 0.3.2 wizard and that its SHA-256 is correct. Record the tag, commit,
+published 0.4.0 wizard and that its SHA-256 is correct. Record the tag, commit,
 asset hashes, CI result and actual VPS acceptance result in the release notes.
 If a check was not performed, state that explicitly. Avoid publishing access
 files, real panel paths, passwords, UUIDs or private server checkpoints.

@@ -6,7 +6,6 @@ The ingress and egress IPv4 menus display each address once. With multiple addre
 
 Use a clean Ubuntu 26.04 amd64 VPS. Connect over SSH as root and paste the complete block into that interactive session. It checks the SHA-256 of the wizard before running it.
 
-<!-- sitekit-release-sha256: setup -->
 ```bash
 (
   set -eu
@@ -23,7 +22,6 @@ Use a clean Ubuntu 26.04 amd64 VPS. Connect over SSH as root and paste the compl
   bash "$sitekit_download/setup.sh"
 )
 ```
-<!-- /sitekit-release-sha256 -->
 
 ## Русский
 
@@ -31,7 +29,6 @@ Use a clean Ubuntu 26.04 amd64 VPS. Connect over SSH as root and paste the compl
 
 Подключитесь по SSH под root к чистому VPS с Ubuntu 26.04 amd64. Вставьте в интерактивный сеанс весь блок целиком. Команда проверит SHA-256 мастера перед его запуском.
 
-<!-- sitekit-release-sha256: setup -->
 ```bash
 (
   set -eu
@@ -48,6 +45,5 @@ Use a clean Ubuntu 26.04 amd64 VPS. Connect over SSH as root and paste the compl
   bash "$sitekit_download/setup.sh"
 )
 ```
-<!-- /sitekit-release-sha256 -->
 
 [English installation guide](https://github.com/mountdevhands/3x-ui-sitekit/blob/v0.3.2/docs/INSTALL.md) · [Инструкция на русском](https://github.com/mountdevhands/3x-ui-sitekit/blob/v0.3.2/docs/INSTALL.ru.md)

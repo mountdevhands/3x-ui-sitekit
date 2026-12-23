@@ -6,11 +6,17 @@
     "github.com/amnezia-vpn/amneziawg-go/v3@v3.1.20260828": [
       "go/github.com/amnezia-vpn/amneziawg-go/v3@v3.1.20260828/LICENSE"
     ],
+    "github.com/amnezia-vpn/amneziawg-go/v3@v3.1.20261116": [
+      "go/github.com/amnezia-vpn/amneziawg-go/v3@v3.1.20261116/LICENSE"
+    ],
     "github.com/andybalholm/brotli@v1.2.7": [
       "go/github.com/andybalholm/brotli@v1.2.7/LICENSE"
     ],
     "github.com/apernet/quic-go@v0.61.1-0.20260806010916-184d081eef3e": [
       "go/github.com/apernet/quic-go@v0.61.1-0.20260806010916-184d081eef3e/LICENSE"
+    ],
+    "github.com/apernet/quic-go@v0.65.1-0.20261109005002-2895f039137a": [
+      "go/github.com/apernet/quic-go@v0.65.1-0.20261109005002-2895f039137a/LICENSE"
     ],
     "github.com/gabriel-vasile/mimetype@v1.4.16": [
       "go/github.com/gabriel-vasile/mimetype@v1.4.16/LICENSE"
@@ -18,14 +24,23 @@
     "github.com/ghodss/yaml@v1.0.1-0.20220118164431-d8423dcdf344": [
       "go/github.com/ghodss/yaml@v1.0.1-0.20220118164431-d8423dcdf344/LICENSE"
     ],
+    "github.com/gin-contrib/gzip@v1.2.10": [
+      "go/github.com/gin-contrib/gzip@v1.2.10/LICENSE"
+    ],
     "github.com/gin-contrib/gzip@v1.2.8": [
       "go/github.com/gin-contrib/gzip@v1.2.8/LICENSE"
     ],
     "github.com/gin-contrib/sessions@v1.1.2": [
       "go/github.com/gin-contrib/sessions@v1.1.2/LICENSE"
     ],
+    "github.com/gin-contrib/sessions@v1.1.5": [
+      "go/github.com/gin-contrib/sessions@v1.1.5/LICENSE"
+    ],
     "github.com/gin-contrib/sse@v1.1.2": [
       "go/github.com/gin-contrib/sse@v1.1.2/LICENSE"
+    ],
+    "github.com/gin-contrib/sse@v1.2.1": [
+      "go/github.com/gin-contrib/sse@v1.2.1/LICENSE"
     ],
     "github.com/gin-gonic/gin@v1.12.0": [
       "go/github.com/gin-gonic/gin@v1.12.0/LICENSE"
@@ -45,8 +60,14 @@
     "github.com/go-playground/validator/v10@v10.30.5": [
       "go/github.com/go-playground/validator/v10@v10.30.5/LICENSE"
     ],
+    "github.com/go-playground/validator/v10@v10.30.6": [
+      "go/github.com/go-playground/validator/v10@v10.30.6/LICENSE"
+    ],
     "github.com/goccy/go-json@v0.11.2": [
       "go/github.com/goccy/go-json@v0.11.2/LICENSE"
+    ],
+    "github.com/goccy/go-json@v0.12.0": [
+      "go/github.com/goccy/go-json@v0.12.0/LICENSE"
     ],
     "github.com/goccy/go-yaml@v1.19.2": [
       "go/github.com/goccy/go-yaml@v1.19.2/LICENSE"
@@ -56,6 +77,9 @@
     ],
     "github.com/google/gopacket@v1.1.19": [
       "go/github.com/google/gopacket@v1.1.19/LICENSE"
+    ],
+    "github.com/google/jsonschema-go@v0.4.4": [
+      "go/github.com/google/jsonschema-go@v0.4.4/LICENSE"
     ],
     "github.com/google/uuid@v1.6.0": [
       "go/github.com/google/uuid@v1.6.0/LICENSE"
@@ -72,14 +96,23 @@
     "github.com/gorilla/websocket@v1.5.3": [
       "go/github.com/gorilla/websocket@v1.5.3/LICENSE"
     ],
+    "github.com/gorilla/websocket@v1.5.4-0.20240701034025-d67f41855da4": [
+      "go/github.com/gorilla/websocket@v1.5.4-0.20240701034025-d67f41855da4/LICENSE"
+    ],
     "github.com/grbit/go-json@v0.11.0": [
       "go/github.com/grbit/go-json@v0.11.0/LICENSE"
+    ],
+    "github.com/hamedsanaei/openvpn-go@v0.2.0": [
+      "go/github.com/hamedsanaei/openvpn-go@v0.2.0/LICENSE"
     ],
     "github.com/huin/goupnp@v1.2.0": [
       "go/github.com/huin/goupnp@v1.2.0/LICENSE"
     ],
     "github.com/huin/goupnp@v1.3.0": [
       "go/github.com/huin/goupnp@v1.3.0/LICENSE"
+    ],
+    "github.com/huin/goupnp@v1.3.1": [
+      "go/github.com/huin/goupnp@v1.3.1/LICENSE"
     ],
     "github.com/jackc/pgpassfile@v1.0.0": [
       "go/github.com/jackc/pgpassfile@v1.0.0/LICENSE"
@@ -90,8 +123,14 @@
     "github.com/jackc/pgx/v5@v5.11.0": [
       "go/github.com/jackc/pgx/v5@v5.11.0/LICENSE"
     ],
+    "github.com/jackc/pgx/v5@v5.13.0": [
+      "go/github.com/jackc/pgx/v5@v5.13.0/LICENSE"
+    ],
     "github.com/jackc/puddle/v2@v2.2.3": [
       "go/github.com/jackc/puddle/v2@v2.2.3/LICENSE"
+    ],
+    "github.com/jackc/puddle/v2@v2.2.4": [
+      "go/github.com/jackc/puddle/v2@v2.2.4/LICENSE"
     ],
     "github.com/jackpal/go-nat-pmp@v1.0.2": [
       "go/github.com/jackpal/go-nat-pmp@v1.0.2/LICENSE"
@@ -114,14 +153,26 @@
     "github.com/klauspost/compress@v1.20.3": [
       "go/github.com/klauspost/compress@v1.20.3/LICENSE"
     ],
+    "github.com/klauspost/compress@v1.20.4": [
+      "go/github.com/klauspost/compress@v1.20.4/LICENSE"
+    ],
+    "github.com/klauspost/compress@v1.21.0": [
+      "go/github.com/klauspost/compress@v1.21.0/LICENSE"
+    ],
     "github.com/klauspost/cpuid/v2@v2.4.1": [
       "go/github.com/klauspost/cpuid/v2@v2.4.1/LICENSE"
+    ],
+    "github.com/klauspost/cpuid/v2@v2.4.2": [
+      "go/github.com/klauspost/cpuid/v2@v2.4.2/LICENSE"
     ],
     "github.com/koron/go-ssdp@v0.0.4": [
       "go/github.com/koron/go-ssdp@v0.0.4/LICENSE"
     ],
     "github.com/koron/go-ssdp@v0.9.1": [
       "go/github.com/koron/go-ssdp@v0.9.1/LICENSE"
+    ],
+    "github.com/koron/go-ssdp@v0.9.2": [
+      "go/github.com/koron/go-ssdp@v0.9.2/LICENSE"
     ],
     "github.com/leodido/go-urn@v1.5.0": [
       "go/github.com/leodido/go-urn@v1.5.0/LICENSE"
@@ -141,18 +192,39 @@
     "github.com/mattn/go-sqlite3@v1.14.52": [
       "go/github.com/mattn/go-sqlite3@v1.14.52/LICENSE"
     ],
+    "github.com/mattn/go-sqlite3@v1.14.55": [
+      "go/github.com/mattn/go-sqlite3@v1.14.55/LICENSE"
+    ],
     "github.com/miekg/dns@v1.1.73": [
       "go/github.com/miekg/dns@v1.1.73/COPYRIGHT",
       "go/github.com/miekg/dns@v1.1.73/LICENSE"
     ],
+    "github.com/miekg/dns@v1.1.74": [
+      "go/github.com/miekg/dns@v1.1.74/LICENSE"
+    ],
+    "github.com/modelcontextprotocol/go-sdk@v1.9.1": [
+      "go/github.com/modelcontextprotocol/go-sdk@v1.9.1/LICENSE"
+    ],
+    "github.com/molecule-man/go-brrr@v1.2.0": [
+      "go/github.com/molecule-man/go-brrr@v1.2.0/LICENSE"
+    ],
     "github.com/molecule-man/go-brrr@v1.3.0": [
       "go/github.com/molecule-man/go-brrr@v1.3.0/LICENSE"
+    ],
+    "github.com/molecule-man/go-brrr@v1.3.2-0.20261101111244-7f3bd1ff320b": [
+      "go/github.com/molecule-man/go-brrr@v1.3.2-0.20261101111244-7f3bd1ff320b/LICENSE"
     ],
     "github.com/mymmrac/telego@v1.12.1": [
       "go/github.com/mymmrac/telego@v1.12.1/LICENSE"
     ],
+    "github.com/mymmrac/telego@v1.14.0": [
+      "go/github.com/mymmrac/telego@v1.14.0/LICENSE"
+    ],
     "github.com/nicksnyder/go-i18n/v2@v2.6.1": [
       "go/github.com/nicksnyder/go-i18n/v2@v2.6.1/LICENSE"
+    ],
+    "github.com/nicksnyder/go-i18n/v2@v2.7.0": [
+      "go/github.com/nicksnyder/go-i18n/v2@v2.7.0/LICENSE"
     ],
     "github.com/op/go-logging@v0.0.0-20160315200505-970db520ece7": [
       "go/github.com/op/go-logging@v0.0.0-20160315200505-970db520ece7/LICENSE"
@@ -166,23 +238,49 @@
     "github.com/pion/dtls/v3@v3.1.15": [
       "go/github.com/pion/dtls/v3@v3.1.15/LICENSE"
     ],
+    "github.com/pion/dtls/v3@v3.1.16": [
+      "go/github.com/pion/dtls/v3@v3.1.16/LICENSE",
+      "go/github.com/pion/dtls/v3@v3.1.16/LICENSES/CC0-1.0.txt",
+      "go/github.com/pion/dtls/v3@v3.1.16/LICENSES/MIT.txt"
+    ],
     "github.com/pion/dtls/v3@v3.1.5": [
       "go/github.com/pion/dtls/v3@v3.1.5/LICENSE"
     ],
     "github.com/pion/logging@v0.2.4": [
-      "go/github.com/pion/logging@v0.2.4/LICENSE"
+      "go/github.com/pion/logging@v0.2.4/LICENSE",
+      "go/github.com/pion/logging@v0.2.4/LICENSES/MIT.txt"
     ],
     "github.com/pion/stun/v3@v3.1.7": [
-      "go/github.com/pion/stun/v3@v3.1.7/LICENSE"
+      "go/github.com/pion/stun/v3@v3.1.7/LICENSE",
+      "go/github.com/pion/stun/v3@v3.1.7/LICENSES/BSD-3-Clause.txt",
+      "go/github.com/pion/stun/v3@v3.1.7/LICENSES/CC0-1.0.txt",
+      "go/github.com/pion/stun/v3@v3.1.7/LICENSES/MIT.txt"
     ],
     "github.com/pion/transport/v4@v4.1.0": [
-      "go/github.com/pion/transport/v4@v4.1.0/LICENSE"
+      "go/github.com/pion/transport/v4@v4.1.0/LICENSE",
+      "go/github.com/pion/transport/v4@v4.1.0/LICENSES/BSD-3-Clause.txt",
+      "go/github.com/pion/transport/v4@v4.1.0/LICENSES/MIT.txt"
     ],
     "github.com/pion/transport/v4@v4.1.1": [
       "go/github.com/pion/transport/v4@v4.1.1/LICENSE"
     ],
+    "github.com/pion/transport/v4@v4.1.3": [
+      "go/github.com/pion/transport/v4@v4.1.3/LICENSE",
+      "go/github.com/pion/transport/v4@v4.1.3/LICENSES/BSD-3-Clause.txt",
+      "go/github.com/pion/transport/v4@v4.1.3/LICENSES/MIT.txt"
+    ],
+    "github.com/pion/transport/v5@v5.0.0": [
+      "go/github.com/pion/transport/v5@v5.0.0/LICENSE",
+      "go/github.com/pion/transport/v5@v5.0.0/LICENSES/BSD-3-Clause.txt",
+      "go/github.com/pion/transport/v5@v5.0.0/LICENSES/MIT.txt"
+    ],
     "github.com/pion/transport/v5@v5.1.1": [
       "go/github.com/pion/transport/v5@v5.1.1/LICENSE"
+    ],
+    "github.com/pion/transport/v5@v5.1.7": [
+      "go/github.com/pion/transport/v5@v5.1.7/LICENSE",
+      "go/github.com/pion/transport/v5@v5.1.7/LICENSES/BSD-3-Clause.txt",
+      "go/github.com/pion/transport/v5@v5.1.7/LICENSES/MIT.txt"
     ],
     "github.com/pires/go-proxyproto@v0.15.0": [
       "go/github.com/pires/go-proxyproto@v0.15.0/LICENSE"
@@ -196,11 +294,26 @@
     "github.com/quic-go/quic-go@v0.64.1": [
       "go/github.com/quic-go/quic-go@v0.64.1/LICENSE"
     ],
+    "github.com/quic-go/quic-go@v0.66.0": [
+      "go/github.com/quic-go/quic-go@v0.66.0/LICENSE"
+    ],
     "github.com/refraction-networking/utls@v1.8.3-0.20260301010127-aa6edf4b11af": [
       "go/github.com/refraction-networking/utls@v1.8.3-0.20260301010127-aa6edf4b11af/LICENSE"
     ],
+    "github.com/refraction-networking/utls@v1.8.3-0.20261108164504-a13c59ffe98b": [
+      "go/github.com/refraction-networking/utls@v1.8.3-0.20261108164504-a13c59ffe98b/LICENSE"
+    ],
     "github.com/robfig/cron/v3@v3.0.1": [
       "go/github.com/robfig/cron/v3@v3.0.1/LICENSE"
+    ],
+    "github.com/segmentio/asm@v1.2.1": [
+      "go/github.com/segmentio/asm@v1.2.1/LICENSE"
+    ],
+    "github.com/segmentio/encoding@v0.5.4": [
+      "go/github.com/segmentio/encoding@v0.5.4/LICENSE"
+    ],
+    "github.com/shirou/gopsutil/v4@v4.26.11": [
+      "go/github.com/shirou/gopsutil/v4@v4.26.11/LICENSE"
     ],
     "github.com/shirou/gopsutil/v4@v4.26.9": [
       "go/github.com/shirou/gopsutil/v4@v4.26.9/LICENSE"
@@ -223,6 +336,9 @@
     "github.com/valyala/fasthttp@v1.76.0": [
       "go/github.com/valyala/fasthttp@v1.76.0/LICENSE"
     ],
+    "github.com/valyala/fasthttp@v1.83.0": [
+      "go/github.com/valyala/fasthttp@v1.83.0/LICENSE"
+    ],
     "github.com/valyala/fastjson@v1.6.10": [
       "go/github.com/valyala/fastjson@v1.6.10/LICENSE"
     ],
@@ -242,11 +358,24 @@
       "go/github.com/xtls/reality@v0.0.0-20261014101318-83f621788ca8/LICENSE",
       "go/github.com/xtls/reality@v0.0.0-20261014101318-83f621788ca8/LICENSE-Go"
     ],
+    "github.com/xtls/reality@v0.0.0-20261108101329-4bb46b2afd8b": [
+      "go/github.com/xtls/reality@v0.0.0-20261108101329-4bb46b2afd8b/LICENSE",
+      "go/github.com/xtls/reality@v0.0.0-20261108101329-4bb46b2afd8b/LICENSE-Go"
+    ],
     "github.com/xtls/xray-core@v1.260327.1-0.20261021115930-1b1647cd9ddf": [
       "go/github.com/xtls/xray-core@v1.260327.1-0.20261021115930-1b1647cd9ddf/LICENSE"
     ],
+    "github.com/xtls/xray-core@v1.260327.1-0.20261222153708-cb0b20ee851d": [
+      "go/github.com/xtls/xray-core@v1.260327.1-0.20261222153708-cb0b20ee851d/LICENSE"
+    ],
+    "github.com/yosida95/uritemplate/v3@v3.0.2": [
+      "go/github.com/yosida95/uritemplate/v3@v3.0.2/LICENSE"
+    ],
     "github.com/yuin/gopher-lua@v1.1.2": [
       "go/github.com/yuin/gopher-lua@v1.1.2/LICENSE"
+    ],
+    "go.mongodb.org/mongo-driver/v2@v2.11.0": [
+      "go/go.mongodb.org/mongo-driver/v2@v2.11.0/LICENSE"
     ],
     "go.mongodb.org/mongo-driver/v2@v2.9.2": [
       "go/go.mongodb.org/mongo-driver/v2@v2.9.2/LICENSE"
@@ -263,9 +392,24 @@
     "golang.org/x/crypto/x509roots/fallback@v0.0.0-20261020153306-9f2b28d4331a": [
       "go/golang.org/x/crypto/x509roots/fallback@v0.0.0-20261020153306-9f2b28d4331a/LICENSE"
     ],
+    "golang.org/x/crypto/x509roots/fallback@v0.0.0-20261216131220-24b868333c62": [
+      "go/golang.org/x/crypto/x509roots/fallback@v0.0.0-20261216131220-24b868333c62/LICENSE"
+    ],
     "golang.org/x/crypto@v0.59.0": [
       "go/golang.org/x/crypto@v0.59.0/LICENSE",
       "go/golang.org/x/crypto@v0.59.0/PATENTS"
+    ],
+    "golang.org/x/crypto@v0.60.0": [
+      "go/golang.org/x/crypto@v0.60.0/LICENSE",
+      "go/golang.org/x/crypto@v0.60.0/PATENTS"
+    ],
+    "golang.org/x/crypto@v0.61.0": [
+      "go/golang.org/x/crypto@v0.61.0/LICENSE",
+      "go/golang.org/x/crypto@v0.61.0/PATENTS"
+    ],
+    "golang.org/x/crypto@v0.62.0": [
+      "go/golang.org/x/crypto@v0.62.0/LICENSE",
+      "go/golang.org/x/crypto@v0.62.0/PATENTS"
     ],
     "golang.org/x/exp@v0.0.0-20240506185415-9bf2ced13842": [
       "go/golang.org/x/exp@v0.0.0-20240506185415-9bf2ced13842/LICENSE",
@@ -275,9 +419,24 @@
       "go/golang.org/x/exp@v0.0.0-20261014143641-f0251eb4aa3e/LICENSE",
       "go/golang.org/x/exp@v0.0.0-20261014143641-f0251eb4aa3e/PATENTS"
     ],
+    "golang.org/x/exp@v0.0.0-20261216152054-b7a3c825e62f": [
+      "go/golang.org/x/exp@v0.0.0-20261216152054-b7a3c825e62f/LICENSE",
+      "go/golang.org/x/exp@v0.0.0-20261216152054-b7a3c825e62f/PATENTS"
+    ],
     "golang.org/x/net@v0.62.0": [
       "go/golang.org/x/net@v0.62.0/LICENSE",
       "go/golang.org/x/net@v0.62.0/PATENTS"
+    ],
+    "golang.org/x/net@v0.64.0": [
+      "go/golang.org/x/net@v0.64.0/LICENSE",
+      "go/golang.org/x/net@v0.64.0/PATENTS"
+    ],
+    "golang.org/x/net@v0.65.0": [
+      "go/golang.org/x/net@v0.65.0/LICENSE",
+      "go/golang.org/x/net@v0.65.0/PATENTS"
+    ],
+    "golang.org/x/oauth2@v0.38.0": [
+      "go/golang.org/x/oauth2@v0.38.0/LICENSE"
     ],
     "golang.org/x/sync@v0.25.0": [
       "go/golang.org/x/sync@v0.25.0/LICENSE",
@@ -287,9 +446,17 @@
       "go/golang.org/x/sys@v0.50.0/LICENSE",
       "go/golang.org/x/sys@v0.50.0/PATENTS"
     ],
+    "golang.org/x/sys@v0.51.0": [
+      "go/golang.org/x/sys@v0.51.0/LICENSE",
+      "go/golang.org/x/sys@v0.51.0/PATENTS"
+    ],
     "golang.org/x/text@v0.44.0": [
       "go/golang.org/x/text@v0.44.0/LICENSE",
       "go/golang.org/x/text@v0.44.0/PATENTS"
+    ],
+    "golang.org/x/text@v0.45.0": [
+      "go/golang.org/x/text@v0.45.0/LICENSE",
+      "go/golang.org/x/text@v0.45.0/PATENTS"
     ],
     "golang.org/x/time@v0.16.0": [
       "go/golang.org/x/time@v0.16.0/LICENSE",
@@ -301,19 +468,36 @@
     "golang.zx2c4.com/wireguard@v0.0.0-20261006164505-2631ce99a06f": [
       "go/golang.zx2c4.com/wireguard@v0.0.0-20261006164505-2631ce99a06f/LICENSE"
     ],
+    "golang.zx2c4.com/wireguard@v0.0.0-20261024220952-b3bc704ef0ee": [
+      "go/golang.zx2c4.com/wireguard@v0.0.0-20261024220952-b3bc704ef0ee/LICENSE"
+    ],
     "google.golang.org/genproto/googleapis/rpc@v0.0.0-20260706201446-f0a921348800": [
       "go/google.golang.org/genproto/googleapis/rpc@v0.0.0-20260706201446-f0a921348800/LICENSE"
     ],
+    "google.golang.org/genproto/googleapis/rpc@v0.0.0-20260921155816-b14227669459": [
+      "go/google.golang.org/genproto/googleapis/rpc@v0.0.0-20260921155816-b14227669459/LICENSE"
+    ],
     "google.golang.org/genproto/googleapis/rpc@v0.0.0-20261019180522-ce908d29299b": [
       "go/google.golang.org/genproto/googleapis/rpc@v0.0.0-20261019180522-ce908d29299b/LICENSE"
+    ],
+    "google.golang.org/genproto/googleapis/rpc@v0.0.0-20261214173527-5f09e1c32006": [
+      "go/google.golang.org/genproto/googleapis/rpc@v0.0.0-20261214173527-5f09e1c32006/LICENSE"
     ],
     "google.golang.org/grpc@v1.84.0": [
       "go/google.golang.org/grpc@v1.84.0/LICENSE",
       "go/google.golang.org/grpc@v1.84.0/NOTICE.txt"
     ],
+    "google.golang.org/grpc@v1.86.0": [
+      "go/google.golang.org/grpc@v1.86.0/LICENSE",
+      "go/google.golang.org/grpc@v1.86.0/NOTICE.txt"
+    ],
     "google.golang.org/grpc@v1.86.0-dev": [
       "go/google.golang.org/grpc@v1.86.0-dev/LICENSE",
       "go/google.golang.org/grpc@v1.86.0-dev/NOTICE.txt"
+    ],
+    "google.golang.org/grpc@v1.87.0-dev": [
+      "go/google.golang.org/grpc@v1.87.0-dev/LICENSE",
+      "go/google.golang.org/grpc@v1.87.0-dev/NOTICE.txt"
     ],
     "google.golang.org/protobuf@v1.36.12": [
       "go/google.golang.org/protobuf@v1.36.12/LICENSE",
@@ -344,6 +528,9 @@
     ],
     "lukechampine.com/blake3@v1.4.1": [
       "go/lukechampine.com/blake3@v1.4.1/LICENSE"
+    ],
+    "lukechampine.com/blake3@v1.5.3": [
+      "go/lukechampine.com/blake3@v1.5.3/LICENSE"
     ]
   },
   "npm": {
@@ -395,6 +582,9 @@
     "@codemirror/state": [
       "npm/@codemirror/state/LICENSE"
     ],
+    "@codemirror/streamparser": [
+      "npm/@codemirror/streamparser/LICENSE"
+    ],
     "@codemirror/theme-one-dark": [
       "npm/@codemirror/theme-one-dark/LICENSE"
     ],
@@ -424,6 +614,9 @@
     ],
     "@internationalized/number": [
       "npm/@internationalized/number/LICENSE"
+    ],
+    "@isaacs/nonrecursive-glob-match": [
+      "npm/@isaacs/nonrecursive-glob-match/LICENSE.md"
     ],
     "@kobalte/core": [
       "npm/@kobalte/core/LICENSE.md",
@@ -461,6 +654,7 @@
       "npm/@rc-component/checkbox/LICENSE.md"
     ],
     "@rc-component/collapse": [
+      "npm/@rc-component/collapse/LICENSE",
       "npm/@rc-component/collapse/LICENSE.md"
     ],
     "@rc-component/color-picker": [
@@ -486,9 +680,11 @@
       "npm/@rc-component/image/LICENSE.md"
     ],
     "@rc-component/input": [
+      "npm/@rc-component/input/LICENSE",
       "npm/@rc-component/input/LICENSE.md"
     ],
     "@rc-component/input-number": [
+      "npm/@rc-component/input-number/LICENSE",
       "npm/@rc-component/input-number/LICENSE.md"
     ],
     "@rc-component/listy": [
@@ -506,6 +702,7 @@
       "npm/@rc-component/mini-decimal/LICENSE"
     ],
     "@rc-component/motion": [
+      "npm/@rc-component/motion/LICENSE",
       "npm/@rc-component/motion/LICENSE.md"
     ],
     "@rc-component/mutate-observer": [
@@ -519,6 +716,7 @@
       "npm/@rc-component/overflow/LICENSE.md"
     ],
     "@rc-component/pagination": [
+      "npm/@rc-component/pagination/LICENSE",
       "npm/@rc-component/pagination/LICENSE.md"
     ],
     "@rc-component/picker": [
@@ -536,6 +734,7 @@
       "npm/@rc-component/qrcode/LICENSE"
     ],
     "@rc-component/rate": [
+      "npm/@rc-component/rate/LICENSE",
       "npm/@rc-component/rate/LICENSE.md"
     ],
     "@rc-component/resize-observer": [
@@ -560,6 +759,7 @@
       "npm/@rc-component/steps/LICENSE.md"
     ],
     "@rc-component/switch": [
+      "npm/@rc-component/switch/LICENSE",
       "npm/@rc-component/switch/LICENSE.md"
     ],
     "@rc-component/table": [
@@ -735,6 +935,12 @@
     "@swagger-api/apidom-parser-adapter-json": [
       "npm/@swagger-api/apidom-parser-adapter-json/NOTICE"
     ],
+    "@swagger-api/apidom-parser-adapter-json-schema-json-2020-12": [
+      "npm/@swagger-api/apidom-parser-adapter-json-schema-json-2020-12/NOTICE"
+    ],
+    "@swagger-api/apidom-parser-adapter-json-schema-yaml-2020-12": [
+      "npm/@swagger-api/apidom-parser-adapter-json-schema-yaml-2020-12/NOTICE"
+    ],
     "@swagger-api/apidom-parser-adapter-openapi-json-2": [
       "npm/@swagger-api/apidom-parser-adapter-openapi-json-2/NOTICE"
     ],
@@ -800,8 +1006,14 @@
     "@tanstack/react-virtual": [
       "npm/@tanstack/react-virtual/LICENSE"
     ],
+    "@tanstack/solid-virtual": [
+      "npm/@tanstack/solid-virtual/LICENSE"
+    ],
     "@tanstack/virtual-core": [
       "npm/@tanstack/virtual-core/LICENSE"
+    ],
+    "@tree-sitter-grammars/tree-sitter-yaml": [
+      "npm/@tree-sitter-grammars/tree-sitter-yaml/LICENSE"
     ],
     "@types/hast": [
       "npm/@types/hast/LICENSE"
@@ -830,6 +1042,9 @@
     "@typescript/typescript-darwin-arm64": [
       "npm/@typescript/typescript-darwin-arm64/LICENSE",
       "npm/@typescript/typescript-darwin-arm64/NOTICE.txt"
+    ],
+    "@zip.js/zip.js": [
+      "npm/@zip.js/zip.js/LICENSE"
     ],
     "agent-base": [
       "npm/agent-base/README.md"
@@ -1331,6 +1546,9 @@
     "tslib": [
       "npm/tslib/LICENSE.txt"
     ],
+    "type-fest": [
+      "npm/type-fest/license"
+    ],
     "typed-array-buffer": [
       "npm/typed-array-buffer/LICENSE"
     ],
@@ -1601,6 +1819,10 @@
     "go-1.27.4": [
       "toolchain/go-1.27.4/LICENSE",
       "toolchain/go-1.27.4/PATENTS"
+    ],
+    "go-1.27.5": [
+      "toolchain/go-1.27.5/LICENSE",
+      "toolchain/go-1.27.5/PATENTS"
     ],
     "musl": [
       "toolchain/musl/COPYRIGHT"

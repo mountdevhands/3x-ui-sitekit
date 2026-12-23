@@ -2,6 +2,13 @@
 
 English · [Русский](CHANGELOG.ru.md)
 
+## 0.4.0 — pending release
+
+- Add `update-runtime` and `rollback-runtime` for the managed standalone v0.3.2 profile. Keep the stopped SQLite data with the original panel and Xray.
+- Use 3x-ui v3.13.0 and Xray v26.12.22 with Go 1.27.5 and Pion DTLS v3.1.16.
+- Use `HTTPS-Node` on fresh installs and wait for the Xray statistics API before creating the inbound.
+- Admit only the reviewed runtime and package versions. See the [policy](SECURITY.md).
+
 ## 0.3.2 — stable release
 
 - Show each address once in the ingress and egress IPv4 menus. Preserve keyboard navigation and the existing IPv4 defaults.

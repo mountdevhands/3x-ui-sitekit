@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import copy
+import datetime
 import importlib
 import io
 import itertools
@@ -28,11 +29,11 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 core = importlib.import_module("installer_core")
 policy = importlib.import_module("security_policy")
-TODAY = "2026-11-23"
+TODAY = "2026-12-21"
 INFO = {"ID": "ubuntu", "VERSION_ID": "26.04", "VERSION_CODENAME": "resolute"}
-OLD = "1.28.3-2ubuntu1.9"
-FIXED = "1.28.3-2ubuntu1.14"
-NEWER = "1.28.3-2ubuntu1.15"
+OLD = "1.28.3-2ubuntu1.14"
+FIXED = "1.28.3-2ubuntu1.16"
+NEWER = "1.28.3-2ubuntu1.17"
 OFFICIAL_FILE = "http://security.ubuntu.com/ubuntu resolute-security/main amd64 Packages"
 PPA_FILE = "https://ppa.example.invalid/nginx resolute/main amd64 Packages"
 
@@ -62,14 +63,65 @@ Pinned packages:
 
 
 class InventoryAndOriginGuards(unittest.TestCase):
+    def test_certbot_manifest_checked_despite_independent_go_blocker(self):
+        version, digest = policy.SECURITY_031_BUNDLE
+        state = {"release_version": version, "release_sha256": digest, "certbot_backend": "managed-venv"}
+        self.assertTrue(policy.evaluate_pinned_release(version, digest, today=TODAY)["blocking"])
+        with mock.patch.object(core, "verify_policy_freshness", return_value=policy.verify_policy_freshness(TODAY)) as clock, \
+                mock.patch.object(core, "verify_digest", side_effect=core.NodeError("stop at manifest")) as verify, \
+                mock.patch.object(core, "command", side_effect=AssertionError("process")):
+            self.assertTrue(core.audit_managed_certbot(state)["blocking"])
+            verify.assert_called_once_with(core.OPT / "certbot/payload.sha256", policy.SECURITY_CERTBOT_MANIFEST_SHA256)
+            verify.reset_mock()
+            self.assertTrue(core.audit_managed_certbot(dict(state, release_sha256="b" * 64))["blocking"])
+            clock.return_value = policy.verify_policy_freshness("2027-01-20")
+            self.assertTrue(core.audit_managed_certbot(state)["blocking"])
+            verify.assert_not_called()
+
+    def test_read_only_audit_rejects_replaced_or_changing_master(self):
+        for samefile, pids, status in ((True, [12, 12], "PASS"), (False, [12], "UNKNOWN"),
+                                       (True, [12, 13], "UNKNOWN"), (True, [OSError()], "UNKNOWN")):
+            with self.subTest(pids=pids), mock.patch.object(core, "managed_nginx_pid", side_effect=pids), \
+                    mock.patch.object(core.os.path, "samefile", return_value=samefile):
+                self.assertEqual(core.audit_nginx_executable()["status"], status)
+
+    def test_host_inventory_requires_both_ubuntu_binaries(self):
+        nginx = {"package": "nginx:amd64", "source_package": "nginx", "version": FIXED,
+                 "source_version": FIXED, "status": "installed"}
+        common = dict(nginx, package="nginx-common")
+        for rows, expected in (([common], "UNKNOWN"), ([nginx], "UNKNOWN"),
+                               ([nginx, common, dict(nginx, package="nginx")], "UNKNOWN"),
+                               ([dict(nginx, package="nginx:all"), dict(common, package="nginx-common:amd64")], "UNKNOWN"),
+                               ([nginx, common], "PASS")):
+            result = policy.evaluate_packages(INFO, rows, lambda *_: True, required_sources=("nginx",),
+                                              today=TODAY, require_nginx_pair=True)
+            self.assertEqual(result["status"], expected)
+
+    def test_expired_cli_stops_install_and_update_before_io(self):
+        class AtExpiry(datetime.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls(2027, 1, 20, tzinfo=datetime.timezone.utc).astimezone(tz)
+
+        with mock.patch.object(datetime, "datetime", AtExpiry), mock.patch.object(core.os, "geteuid", return_value=0), \
+                mock.patch.object(core, "command", side_effect=AssertionError("process")), \
+                mock.patch.object(core, "load_state", side_effect=AssertionError("state")), \
+                mock.patch.object(core, "preflight", side_effect=AssertionError("preflight")):
+            for argv in (["install", "--domain", "node.example.test", "--agree-tos", "--acme-no-email",
+                          "--release-archive", "unused.tar.gz"],
+                         ["update-nginx", "--confirm-domain", "node.example.test"]):
+                with self.subTest(argv=argv), self.assertRaisesRegex(core.NodeError, "policy has expired"):
+                    core.main(argv)
+
     def test_inventory_preserves_full_source_versions_and_surfaces_wrong_source_identity(self):
         stdout = (
-            "nginx:amd64\tnginx\t0:1.28.3-2ubuntu1.14\t0:1.28.3-2ubuntu1.14+b1\tii \n"
-            "nginx-common\tnginx\t1.28.3-2ubuntu1.14\t1.28.3-2ubuntu1.14\tii \n"
+            "nginx:amd64\tnginx\t0:1.28.3-2ubuntu1.16\t0:1.28.3-2ubuntu1.16+b1\tii \n"
+            "nginx-common\tnginx\t1.28.3-2ubuntu1.16\t1.28.3-2ubuntu1.16\tii \n"
             "certbot\tpython-certbot\t4.0.0-4\t4.0.0-4\tii \n"
             "python3-certbot\tpython-certbot\t4.0.0-4\t4.0.0-4\tiU \n"
-            "nginx-core\tvendor-nginx\t1.28.3-2ubuntu1.14\t1.28.3-2ubuntu1.14\tii \n"
-            "nginx-light\tnginx\t1.28.3-2ubuntu1.14\t1.28.3-2ubuntu1.14\thi \n"
+            "nginx-core\tvendor-nginx\t1.28.3-2ubuntu1.16\t1.28.3-2ubuntu1.16\tii \n"
+            "nginx-light\tnginx\t1.28.3-2ubuntu1.16\t1.28.3-2ubuntu1.16\thi \n"
+            "libnginx-mod-stream:amd64\tvendor\t1.28.3-2ubuntu1.16\t1.28.3-2ubuntu1.16\tii \n"
             "irrelevant\tunrelated\t1.0-1\t1.0-1\tii \n"
         )
         with mock.patch.object(core, "command", return_value=completed([], stdout)) as command:
@@ -78,11 +130,12 @@ class InventoryAndOriginGuards(unittest.TestCase):
         self.assertEqual(argv[:2], ["dpkg-query", "-W"])
         self.assertIn("${source:Version}", argv[2])
         by_name = {row["package"]: row for row in rows}
-        self.assertEqual(by_name["nginx:amd64"]["source_version"], "0:1.28.3-2ubuntu1.14")
-        self.assertEqual(by_name["nginx:amd64"]["version"], "0:1.28.3-2ubuntu1.14+b1")
+        self.assertEqual(by_name["nginx:amd64"]["source_version"], "0:1.28.3-2ubuntu1.16")
+        self.assertEqual(by_name["nginx:amd64"]["version"], "0:1.28.3-2ubuntu1.16+b1")
         self.assertEqual(by_name["certbot"]["source_package"], "python-certbot")
         self.assertEqual(by_name["nginx-core"]["source_package"], "vendor-nginx",
                          "A tracked binary with a foreign source must reach the policy evaluator")
+        self.assertEqual(by_name["libnginx-mod-stream:amd64"]["source_package"], "vendor")
         self.assertNotIn("irrelevant", by_name)
         self.assertEqual(by_name["python3-certbot"]["status"], "broken")
         self.assertEqual(by_name["nginx-light"]["status"], "installed", "A configured held package remains installed")
@@ -90,8 +143,8 @@ class InventoryAndOriginGuards(unittest.TestCase):
         self.assertEqual(result["status"], "UNKNOWN", "Foreign source identity must survive collection and block evaluation")
 
     def test_reinst_required_is_not_reported_as_fully_installed(self):
-        stdout = ("nginx\tnginx\t1.28.3-2ubuntu1.14\t1.28.3-2ubuntu1.14\tiiR\n"
-                  "nginx-common\tnginx\t1.28.3-2ubuntu1.14\t1.28.3-2ubuntu1.14\tii \n")
+        stdout = ("nginx\tnginx\t1.28.3-2ubuntu1.16\t1.28.3-2ubuntu1.16\tiiR\n"
+                  "nginx-common\tnginx\t1.28.3-2ubuntu1.16\t1.28.3-2ubuntu1.16\tii \n")
         with mock.patch.object(core, "command", return_value=completed([], stdout)):
             rows = core.package_inventory()
         self.assertEqual(next(row for row in rows if row["package"] == "nginx")["status"], "broken",
@@ -147,6 +200,12 @@ class InventoryAndOriginGuards(unittest.TestCase):
             rows = core.apt_candidates(["nginx"], INFO)
         self.assertEqual(rows, [{"package": "nginx", "version": binary_version, "source_package": "nginx",
                                 "source_version": source_version, "status": "candidate"}])
+        for name, arch in (("nginx", "all"), ("nginx-common", "amd64"), ("libnginx-mod-stream", "all")):
+            metadata = f"Package: {name}\nVersion: {FIXED}\nArchitecture: {arch}\nSource: nginx\n\n"
+            replies = [completed([], APT_RELEASES), completed([], candidate_policy(name)), completed([], metadata)]
+            with self.subTest(name=name), mock.patch.object(core, "command", side_effect=replies):
+                with self.assertRaisesRegex(core.NodeError, "architecture"):
+                    core.apt_candidates([name], INFO)
         bad_policy = candidate_policy("nginx", files=(PPA_FILE,))
         with mock.patch.object(core, "command", side_effect=[completed([], APT_RELEASES), completed([], bad_policy)]) as mocked:
             with self.assertRaisesRegex(core.NodeError, "reviewed distro pocket"):
@@ -480,7 +539,7 @@ class MaintenanceFixture:
         if argv == ["dpkg", "--audit"]:
             return completed(argv)
         if argv[:2] == ["dpkg", "--compare-versions"]:
-            if len(argv) != 5 or argv[3:] != ["ge", FIXED] or argv[2] not in {OLD, FIXED, NEWER}:
+            if len(argv) != 5 or argv[3:] != ["ge", FIXED] or argv[2] not in {OLD, FIXED, NEWER, "0:" + FIXED}:
                 raise AssertionError("Unexpected comparison: " + repr(argv))
             return completed(argv, returncode=1 if argv[2] == OLD else 0)
         if argv == ["dpkg", "--verify", "nginx"]:
@@ -493,7 +552,8 @@ class MaintenanceFixture:
             package, version = argv[2].split("=")
             if package not in {"nginx", "nginx-common"} or version != FIXED:
                 raise AssertionError("Unexpected candidate metadata request")
-            return completed(argv, f"Package: {package}\nVersion: {FIXED}\nArchitecture: amd64\nSource: nginx ({FIXED})\n\n")
+            arch = "all" if package == "nginx-common" else "amd64"
+            return completed(argv, f"Package: {package}\nVersion: {FIXED}\nArchitecture: {arch}\nSource: nginx ({FIXED})\n\n")
         if argv[0] == "apt-get":
             if "update" in argv:
                 if "APT::Update::Error-Mode=any" not in argv:
@@ -504,8 +564,8 @@ class MaintenanceFixture:
                     raise AssertionError("Unsafe apt simulation flags")
                 output = ""
                 if self.planned:
-                    output = "".join(f"Inst {name} [{self.current}] ({FIXED} Ubuntu:26.04/resolute-security [amd64])\n"
-                                     for name in ("nginx", "nginx-common"))
+                    output = "".join(f"Inst {name} [{self.current}] ({FIXED} Ubuntu:26.04/resolute-security [{arch}])\n"
+                                     for name, arch in (("nginx", "amd64"), ("nginx-common", "all")))
                 if self.extra_plan:
                     output += "Inst unrelated-package [1.0-1] (2.0-1 foreign [amd64])\n"
                 if self.extra_config:
@@ -556,6 +616,7 @@ class MaintenanceFixture:
             stack.enter_context(mock.patch.object(core.time, "monotonic", side_effect=lambda: next(clock)))
             stack.enter_context(mock.patch.object(core.time, "sleep"))
             stack.enter_context(mock.patch.object(core, "os_info", return_value=INFO))
+            stack.enter_context(mock.patch.object(core, "nginx_config", return_value="# managed fixture config\n"))
             self.trust_probe = stack.enter_context(mock.patch.object(core, "verify_apt_trust"))
             stack.enter_context(mock.patch.object(core, "load_state", side_effect=lambda: json.loads(self.state_file.read_text())))
             stack.enter_context(mock.patch.object(core, "verify_policy_freshness", side_effect=lambda: policy.verify_policy_freshness(TODAY)))
@@ -587,6 +648,16 @@ class NginxMaintenanceGuards(unittest.TestCase):
             self.assertEqual(core.wait_managed_nginx(101), 202)
         samefile.assert_called_once_with(Path("/proc/202/exe"), "/usr/sbin/nginx")
         self.assertEqual(sleep.call_count, 3)
+
+    def test_unreviewed_configuration_stops_before_package_or_service_operations(self):
+        with tempfile.TemporaryDirectory(prefix="https-node-update-test-") as temporary:
+            fixture = MaintenanceFixture(Path(temporary))
+            config = fixture.etc / "nginx.conf"
+            config.write_text("# custom profile outside the reviewed template\n")
+            with fixture.active(), self.assertRaisesRegex(core.NodeError, "CVE-2026-141135"):
+                fixture.update()
+            self.assertFalse(fixture.calls)
+            self.assertEqual(config.read_text(), "# custom profile outside the reviewed template\n")
 
     def test_success_restarts_new_master_and_preserves_identity_site_and_unit(self):
         with tempfile.TemporaryDirectory(prefix="https-node-update-test-") as temporary:
@@ -646,9 +717,18 @@ class NginxMaintenanceGuards(unittest.TestCase):
             self.assertNotIn(["systemctl", "mask", "--runtime", "nginx.service"], fixture.calls)
             fixture.assert_protected_unchanged(self)
 
-    def test_post_apt_version_above_floor_but_not_exact_reviewed_target_is_rejected(self):
+    def test_future_post_apt_version_is_unknown_and_prevents_restart(self):
         with tempfile.TemporaryDirectory(prefix="https-node-update-test-") as temporary:
             fixture = MaintenanceFixture(Path(temporary), after=NEWER)
+            with fixture.active(), self.assertRaisesRegex(core.NodeError, "Installed nginx packages"):
+                fixture.update()
+            self.assertTrue(fixture.installed)
+            self.assertFalse(fixture.restarted)
+            fixture.assert_protected_unchanged(self)
+
+    def test_post_apt_equivalent_but_not_exact_reviewed_target_is_rejected(self):
+        with tempfile.TemporaryDirectory(prefix="https-node-update-test-") as temporary:
+            fixture = MaintenanceFixture(Path(temporary), after="0:" + FIXED)
             with fixture.active():
                 with self.assertRaisesRegex(core.NodeError, "reviewed exact apt targets"):
                     fixture.update()

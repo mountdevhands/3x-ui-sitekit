@@ -15,6 +15,7 @@
 | Lineage, ключ, аккаунт ACME, конфигурация и hooks | `/etc/letsencrypt` |
 | Управляемые исполняемые файлы и библиотеки | `/opt/https-node` |
 | Unit-файлы | `/etc/systemd/system/https-node-*.service` и `.timer` |
+| Снимки runtime и отложенные данные при наличии | `/root/https-node-checkpoints/runtime-*`, `/var/lib/.sitekit-restore-*` |
 
 Запишите точную версию установщика, SHA-256 runtime, версии Ubuntu
 пакетов и UID/GID службы. Для согласованной копии используйте snapshot

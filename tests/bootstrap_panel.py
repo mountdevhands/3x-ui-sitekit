@@ -239,9 +239,9 @@ def main() -> int:
             "log": {"loglevel": "warning"},
             "inbounds": [{"listen": "127.0.0.1", "port": proxy_port, "protocol": "socks",
                           "settings": {"auth": "noauth", "udp": False}}],
-            "outbounds": [{"protocol": "vless", "settings": {"vnext": [
-                {"address": "127.0.0.1", "port": state["inbound_port"],
-                 "users": [{"id": state["uuid"], "encryption": "none"}]}]},
+            "outbounds": [{"protocol": "vless", "settings": {
+                "address": "127.0.0.1", "port": state["inbound_port"],
+                "id": state["uuid"], "encryption": "none"},
                 "streamSettings": {"network": "xhttp", "security": "none", "xhttpSettings": {
                     "path": state["transport_path"], "host": state["domain"], "mode": "auto"}}}]
         }

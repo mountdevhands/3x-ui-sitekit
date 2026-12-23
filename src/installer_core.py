@@ -39,11 +39,11 @@ import uuid
 from pathlib import Path
 
 from rendering import SITE_THEMES, generate_site_profile, normalize_panel_access, render_generated_site, render_nginx, render_site, validate_domain, validate_ipv4
-from security_policy import SECURITY_APPROVED_BUNDLE, SECURITY_CERTBOT_MANIFEST_SHA256, SECURITY_RC4_BUNDLE, certbot_manifest_digest, evaluate_packages, evaluate_pinned_release, verify_policy_freshness
+from security_policy import SECURITY_031_BUNDLE, SECURITY_BINARY_SOURCES, SECURITY_NGINX_ARCH_ALL, SECURITY_APPROVED_BUNDLE, SECURITY_CERTBOT_MANIFEST_SHA256, SECURITY_RC4_BUNDLE, certbot_manifest_digest, evaluate_packages, evaluate_pinned_release, verify_policy_freshness
 from certbot_runtime import CERTBOT_LIBRARIES, install_certbot_runtime, verify_certbot_payload
 from apt_sources import APT_BACKPORTS, apt_source_enabled, apt_source_paths, apt_source_records, without_apt_backports
 
-APP_VERSION = "0.3.2"
+APP_VERSION = "0.4.0"
 RELEASE_VERSION = SECURITY_APPROVED_BUNDLE[0] if SECURITY_APPROVED_BUNDLE else "v3.11.0"
 RELEASE_SHA256 = (SECURITY_APPROVED_BUNDLE[1] if SECURITY_APPROVED_BUNDLE else
                   "0ddfa4702f595442e2962acd81addc768fdacaa4ff2672c971a0463dae744916")
@@ -88,12 +88,12 @@ def log(message):
     print(message, flush=True)
 
 
-def command(argv, *, env=None, timeout=180, check=True, secret=False, input_text=None):
+def command(argv, *, env=None, cwd=None, timeout=180, check=True, secret=False, input_text=None):
     """Never invoke a shell; never include a secret argv or stdout in errors."""
     try:
         result = subprocess.run(
             [str(x) for x in argv], input=input_text, capture_output=True,
-            text=True, env=env, timeout=timeout, check=False,
+            text=True, env=env, cwd=cwd, timeout=timeout, check=False,
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise NodeError(f"Cannot complete {Path(str(argv[0])).name}: {type(exc).__name__}") from exc
@@ -260,7 +260,7 @@ def verify_running_nginx_openssl(state):
         raise NodeError("No reviewed nginx OpenSSL runtime is recorded.")
     libraries = OPT / "nginx-openssl/lib"
     identity = (state.get("release_version"), state.get("release_sha256"))
-    if identity == SECURITY_APPROVED_BUNDLE:
+    if identity in (SECURITY_APPROVED_BUNDLE, SECURITY_031_BUNDLE):
         commit, hashes = NGINX_OPENSSL_COMMIT, NGINX_OPENSSL_SHA256
     elif identity == SECURITY_RC4_BUNDLE:
         commit, hashes = RC4_NGINX_OPENSSL_COMMIT, RC4_NGINX_OPENSSL_SHA256
@@ -354,9 +354,7 @@ def package_inventory():
         if len(values) != 5:
             continue
         package, source, source_version, version, package_state = values
-        tracked_names = {"nginx", "nginx-common", "nginx-core", "nginx-full", "nginx-light",
-                         "nginx-extras", "certbot", "python3-certbot"}
-        if source not in {"nginx", "python-certbot", "certbot"} and package.split(":")[0] not in tracked_names:
+        if source not in {"nginx", "python-certbot", "certbot"} and package.split(":")[0] not in SECURITY_BINARY_SOURCES:
             continue
         if len(package_state) == 3 and package_state[1] in {"n", "c"}:
             continue
@@ -654,6 +652,10 @@ def apt_candidates(packages, info):
                 break
         if record is None:
             raise NodeError("Cannot read exact apt candidate metadata for " + package)
+        if info.get("ID") == "ubuntu" and SECURITY_BINARY_SOURCES.get(record["Package"]) == "nginx":
+            expected_arch = "all" if record["Package"] in SECURITY_NGINX_ARCH_ALL else "amd64"
+            if record["Architecture"] != expected_arch:
+                raise NodeError("Unexpected Ubuntu nginx package architecture for " + package)
         source = record.get("Source", record["Package"])
         source_match = re.fullmatch(r"([a-z0-9][a-z0-9+.-]*)(?: \(([^()\s]+)\))?", source)
         if not source_match:
@@ -681,11 +683,11 @@ def runtime_state(state):
         raise NodeError("The runtime record must not be a symlink.")
     if not marker.exists():
         return state
-    info = marker.stat()
-    if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or stat.S_IMODE(info.st_mode) != 0o600:
-        raise NodeError("The runtime record must be a root-owned, private file.")
-    record = json.loads(marker.read_text(encoding="utf-8"))
-    if record["domain"] != state["domain"] or record["cert_name"] != state["cert_name"]:
+    record = json.loads(_panel_private_file(marker))
+    if (not isinstance(record, dict) or record.get("domain") != state["domain"]
+            or record.get("cert_name") != state["cert_name"]
+            or record.get("certbot_backend") != state.get("certbot_backend")
+            or record.get("restore_stock_certbot_timer") != state.get("restore_stock_certbot_timer", False)):
         raise NodeError("The runtime record does not belong to this installation.")
     return {**state, **{key: record[key] for key in ("release_version", "release_sha256", "certbot_backend",
                                                      "restore_stock_certbot_timer")}}
@@ -693,8 +695,10 @@ def runtime_state(state):
 
 def audit_managed_certbot(state):
     try:
-        require_security_report(evaluate_pinned_release(state["release_version"], state["release_sha256"]),
-                                "Runtime security policy")
+        # A Go blocker must not suppress checks of a known Certbot payload.
+        # security_check evaluates the complete release separately.
+        freshness = verify_policy_freshness()
+        require_security_report({"blocking": freshness["blocking"], "checks": [freshness]}, "Security policy freshness")
         runtime = OPT / "certbot"
         manifest = runtime / "payload.sha256"
         verify_digest(manifest, certbot_manifest_digest(state["release_version"], state["release_sha256"]))
@@ -726,14 +730,37 @@ def audit_managed_certbot(state):
     return {"status": "PASS", "blocking": False, "evidence": details}
 
 
+def require_reviewed_nginx_config(state, info):
+    """Resolute still lists CVE-2026-141135. Only the generated TCP profile was reviewed."""
+    if (info.get("ID"), info.get("VERSION_ID")) == ("ubuntu", "26.04"):
+        path = ETC / "nginx.conf"
+        expected = nginx_config(state, True).encode("utf-8")
+        if path.is_symlink() or path.read_bytes() != expected:
+            raise NodeError("Unreviewed nginx configuration on Ubuntu 26.04. Review HTTP/3 and OCSP (CVE-2026-141135).")
+
+
+def audit_nginx_executable():
+    """Package metadata alone cannot identify a still-running old master."""
+    try:
+        pid = managed_nginx_pid()
+        if os.path.samefile(Path("/proc") / str(pid) / "exe", "/usr/sbin/nginx") and pid == managed_nginx_pid():
+            return {"status": "PASS"}
+    except (OSError, NodeError):
+        pass
+    return {"status": "UNKNOWN", "reason": "Could not match the running nginx master to the installed executable."}
+
+
 def security_check():
     """Read-only, scoped evidence; never labels the entire machine CVE-free."""
     info = os_info()
     inventory = package_inventory()
     release_version, release_sha = RELEASE_VERSION, RELEASE_SHA256
     release_origin = "bundled installer candidate"
+    images = {"status": "NOT_APPLICABLE"}
     managed_certbot = None
     nginx_openssl = {"status": "UNKNOWN", "reason": "No reviewed running nginx OpenSSL runtime was verified."}
+    nginx_executable = {"status": "UNKNOWN"}
+    nginx_profile = {"status": "UNKNOWN", "reason": "No managed nginx profile was verified."}
     try:
         state_exists = STATE_FILE.exists()
     except PermissionError:
@@ -743,9 +770,23 @@ def security_check():
             try:
                 state = runtime_state(load_state())
                 release_version, release_sha = state.get("release_version"), state.get("release_sha256")
-                release_origin = "managed state; installed binary integrity is a separate check"
+                release_origin = "managed state"
+                if (ETC / "runtime-pending.json").exists() or (ETC / "runtime-pending.json").is_symlink():
+                    images = {"status": "UNKNOWN", "reason": "Incomplete runtime maintenance. Inspect the checkpoint."}
+                elif (release_version, release_sha) == SECURITY_APPROVED_BUNDLE:
+                    try:
+                        _runtime_images(state, RUNTIME_040)
+                        images = {"status": "PASS"}
+                    except (NodeError, OSError, KeyError):
+                        images = {"status": "UNKNOWN", "reason": "The installed executables could not be verified."}
+                nginx_executable = audit_nginx_executable()
                 if state.get("certbot_backend") == "managed-venv":
                     managed_certbot = audit_managed_certbot(state)
+                try:
+                    require_reviewed_nginx_config(state, info)
+                    nginx_profile = {"status": "PASS" if info.get("VERSION_ID") == "26.04" else "NOT_APPLICABLE"}
+                except (NodeError, OSError, ValueError, KeyError, TypeError) as error:
+                    nginx_profile["reason"] = str(error) if isinstance(error, NodeError) else "Cannot verify the managed nginx configuration."
                 try:
                     nginx_openssl = {"status": "PASS", **verify_running_nginx_openssl(state)}
                 except (NodeError, OSError, ValueError) as error:
@@ -757,12 +798,14 @@ def security_check():
             release_version, release_sha = None, None
             release_origin = "managed state unreadable without root"
     sources = ("nginx",) if managed_certbot is not None else ("nginx", "certbot")
-    packages = evaluate_packages(info, inventory, deb_version_compare, required_sources=sources)
+    packages = evaluate_packages(info, inventory, deb_version_compare, required_sources=sources, require_nginx_pair=True)
     release = evaluate_pinned_release(release_version, release_sha)
     report = {"app_version": APP_VERSION, "os": {key: info.get(key) for key in ("ID", "VERSION_ID")},
               "package_policy": packages, "release_policy": release, "release_origin": release_origin,
-              "managed_certbot": managed_certbot, "nginx_openssl": nginx_openssl, "inventory": inventory,
-              "blocking": (packages["blocking"] or release["blocking"]
+              "managed_certbot": managed_certbot, "nginx_openssl": nginx_openssl, "nginx_profile": nginx_profile,
+              "nginx_executable": nginx_executable, "inventory": inventory, "runtime_files": images,
+              "blocking": (packages["blocking"] or release["blocking"] or images["status"] == "UNKNOWN"
+                           or nginx_profile["status"] == "UNKNOWN" or nginx_executable["status"] != "PASS"
                            or bool(managed_certbot and managed_certbot["blocking"]) or nginx_openssl["status"] != "PASS"),
               "coverage": "Dated nginx/Certbot package and release policy and the mapped nginx OpenSSL objects. "
                           "No live advisory feed, full-OS scan or exploitability claim."}
@@ -872,6 +915,7 @@ def update_nginx(args):
     state = load_state()
     if args.confirm_domain != state["domain"] or state.get("status") != "ready" or state.get("stage") != "complete":
         raise NodeError("update-nginx requires a ready/complete node and its exact --confirm-domain.")
+    require_reviewed_nginx_config(state, os_info())
     audit = command(["dpkg", "--audit"], check=False)
     if audit.returncode or audit.stdout.strip() or audit.stderr.strip():
         raise NodeError("dpkg reports pending/broken package state; resolve it before this limited nginx update.")
@@ -887,6 +931,9 @@ def update_nginx(args):
         raise NodeError("Cannot establish the package owning /usr/sbin/nginx.")
     owner = owner.removesuffix(": /usr/sbin/nginx")
     current = package_inventory()
+    if any(SECURITY_BINARY_SOURCES.get(row["package"].split(":")[0]) == "nginx"
+           and row["source_package"] != "nginx" for row in current):
+        raise NodeError("Installed nginx binary has an unexpected source package.")
     nginx_rows = [row for row in current if row["source_package"] == "nginx"]
     if owner not in {row["package"] for row in nginx_rows} and owner + ":amd64" not in {row["package"] for row in nginx_rows}:
         raise NodeError("The nginx executable does not belong to the expected distro source package.")
@@ -918,7 +965,7 @@ def update_nginx(args):
         env = refresh_apt()
         candidates = apt_candidates([row["package"] for row in nginx_rows], os_info())
         require_security_report(evaluate_packages(os_info(), candidates, deb_version_compare,
-                                                  required_sources=("nginx",)), "nginx apt candidates")
+                                                  required_sources=("nginx",), require_nginx_pair=True), "nginx apt candidates")
         targets = [row["package"] + "=" + row["version"] for row in candidates]
         simulation = command(["apt-get", "--simulate", "--no-remove", "--only-upgrade", "install", *targets], env=env)
         write_file(checkpoint / "apt-plan.txt", simulation.stdout + simulation.stderr)
@@ -929,7 +976,7 @@ def update_nginx(args):
             raise NodeError("The nginx plan changes packages outside the nginx source; inspect the saved plan.")
         if not planned and os.path.samefile(Path("/proc") / str(pid) / "exe", "/usr/sbin/nginx"):
             require_security_report(evaluate_packages(os_info(), current, deb_version_compare,
-                                                      required_sources=("nginx",)), "Installed nginx packages")
+                                                      required_sources=("nginx",), require_nginx_pair=True), "Installed nginx packages")
             log("nginx already meets this policy and runs the installed executable; no restart needed.")
             log("Checkpoint: " + str(checkpoint))
             return
@@ -942,7 +989,7 @@ def update_nginx(args):
                      "--no-remove", "--only-upgrade", "install", "-y", *targets], env=env, timeout=900)
             after = package_inventory()
             require_security_report(evaluate_packages(os_info(), after, deb_version_compare,
-                                                      required_sources=("nginx",)), "Installed nginx packages")
+                                                      required_sources=("nginx",), require_nginx_pair=True), "Installed nginx packages")
             for expected in candidates:
                 actual = [row for row in after if row["package"].split(":")[0] == expected["package"].split(":")[0]]
                 if len(actual) != 1 or any(actual[0].get(key) != expected.get(key)
@@ -1169,7 +1216,7 @@ def new_state(facts, args):
         "transport_path": "/api/" + secrets.token_hex(16) + "/",
         "username": "owner-" + secrets.token_hex(4), "password": secrets.token_urlsafe(24),
         "uuid": str(uuid.uuid4()), "sub_id": secrets.token_hex(16),
-        "client_name": "HTTPS Node", "nginx_mask_created": False,
+        "client_name": "HTTPS-Node", "nginx_mask_created": False,
         "system_user_created": False, "certificate_issued": False,
     }
 
@@ -1291,6 +1338,23 @@ def wait_api(api, seconds=45):
     raise NodeError("Panel API did not become ready; inspect journalctl -u https-node-panel.")
 
 
+def wait_xray_api(state, seconds=45):
+    # The panel may answer before its first core has finished starting.
+    # Do not retry the mutating inbounds/add request.
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        try:
+            result = command([DATA / "xray/xray-linux-amd64", "api", "statsquery",
+                              "--server=127.0.0.1:" + str(state["api_port"])],
+                             timeout=5, check=False, secret=True)
+            if result.returncode == 0 and isinstance(json.loads(result.stdout), dict):
+                return
+        except (NodeError, ValueError):
+            pass
+        time.sleep(0.5)
+    raise NodeError("Local Xray statistics API did not become ready.")
+
+
 def verify_panel_database(state):
     required = {"webListen": "127.0.0.1", "webPort": str(state["panel_port"]),
                 "webBasePath": state["panel_path"], "subEnable": "false", "subJsonEnable": "false"}
@@ -1318,8 +1382,8 @@ def ensure_private_listeners():
         raise NodeError("Cannot confirm panel and Xray private listeners.")
 
 
-def install_units(state):
-    panel = """[Unit]
+def panel_unit_contents():
+    return """[Unit]
 Description=HTTPS Node private 3x-ui and Xray
 Wants=network-online.target
 After=network-online.target
@@ -1345,6 +1409,10 @@ LimitNOFILE=65536
 [Install]
 WantedBy=multi-user.target
 """
+
+
+def install_units(state):
+    panel = panel_unit_contents()
     executable = nginx_command(state)
     nginx = f"""[Unit]
 Description=HTTPS Node public nginx
@@ -1585,6 +1653,7 @@ def bootstrap_panel(state):
     existing = wait_api(api)
     if existing:
         raise NodeError("Unexpected inbound in a new database.")
+    wait_xray_api(state)
     added = api.call("inbounds/add", build_inbound(state))
     if not isinstance(added, dict) or not isinstance(added.get("id"), int):
         raise NodeError("The panel returned an unexpected inbound id.")
@@ -2089,13 +2158,13 @@ def install(args):
             apt_env = refresh_apt()
             candidates = apt_candidates(["nginx", "nginx-common"], os_info())
             require_security_report(evaluate_packages(os_info(), candidates, deb_version_compare,
-                                                      required_sources=("nginx",)), "APT candidate policy")
+                                                      required_sources=("nginx",), require_nginx_pair=True), "APT candidate policy")
             targets = [row["package"] + "=" + row["version"] for row in candidates]
             command(["apt-get", "-o", "DPkg::Lock::Timeout=300", "-o", "APT::Get::AllowUnauthenticated=false",
                      "install", "-y", "--no-remove", "--no-install-recommends", *targets,
                      "ca-certificates", "dnsutils", "qrencode"], env=apt_env, timeout=900)
             require_security_report(evaluate_packages(os_info(), package_inventory(), deb_version_compare,
-                                                      required_sources=("nginx",)), "Installed package policy")
+                                                      required_sources=("nginx",), require_nginx_pair=True), "Installed package policy")
             finish_mask(state)
             verify_public_dns(state["domain"], state["bind_ip"])
             state["stage"] = "private-panel"
@@ -2200,6 +2269,390 @@ def install(args):
             raise
 
 
+# One supported transition. Neither a version string nor a database migration
+# alone is evidence of which executables are installed.
+RUNTIME_032 = (
+    "752c24d37e9fa196eb53d1cf06774108e659282be45a46ff70bbdacee9f1dcf1",
+    "c088ddac2e8bda6bd629bdef94be96b3bfb4d7c16e9a5c65e4003246e3824f90",
+)
+RUNTIME_040 = (
+    "c086de1251ac1adc42468a8cb479014183b27f526e7c0da9dd2c455ff1c35b3b",
+    "876922059bdc6fe72e29319607dcc00a9cfd0644ac1b1c5b00b96a562efaa516",
+)
+
+
+def _runtime_hash(path):
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise NodeError("Runtime maintenance requires regular files without links.")
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as stream:
+        current = os.fstat(fd)
+        if not os.path.samestat(info, current) or not stat.S_ISREG(current.st_mode):
+            raise NodeError("Runtime file changed during verification.")
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def _runtime_images(state, expected):
+    paths = (OPT / "x-ui", DATA / "xray/xray-linux-amd64")
+    for path, digest, uid, mode in zip(paths, expected, (0, state["service_uid"]), (0o755, 0o700)):
+        info = path.lstat()
+        if (any(p.is_symlink() for p in path.parents) or info.st_uid != uid
+                or stat.S_IMODE(info.st_mode) != mode or _runtime_hash(path) != digest):
+            raise NodeError("Unreviewed installed runtime executable or mode: " + path.name)
+
+
+def _runtime_live(state, expected, seconds=45):
+    # Existing nodes may have revoked the bootstrap API token. Check both
+    # actual executables and the configured local inbound without using it.
+    _runtime_images(state, expected)
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        pid = command(["systemctl", "show", PANEL_SERVICE, "-p", "MainPID", "--value"]).stdout.strip()
+        try:
+            if pid.isdigit() and pid != "0" and os.path.samefile(Path("/proc") / pid / "exe", OPT / "x-ui"):
+                listeners = command(["ss", "-H", "-ltnp"]).stdout
+                peers = [match[1] for line in listeners.splitlines()
+                         if line.split()[3] == "127.0.0.1:" + str(state["inbound_port"])
+                         if (match := re.search(r'"xray-linux-[^"]*",pid=(\d+)', line))]
+                if len(peers) == 1 and os.path.samefile(Path("/proc") / peers[0] / "exe", DATA / "xray/xray-linux-amd64"):
+                    with socket.create_connection(("127.0.0.1", state["inbound_port"]), timeout=1):
+                        break
+        except OSError:
+            pass
+        time.sleep(0.5)
+    else:
+        raise NodeError("Could not verify the running panel, Xray and managed inbound.")
+    ensure_private_listeners()
+    verify_panel_database(state)
+    config = json.loads((DATA / "xray/config.json").read_text(encoding="utf-8"))
+    direct = [o for o in config["outbounds"] if o.get("tag") == "direct"]
+    egress = egress_settings(state)
+    if (len(direct) != 1 or direct[0].get("protocol") != "freedom"
+            or direct[0].get("sendThrough") != egress
+            or (egress and direct[0].get("streamSettings", {}).get("sockopt", {}).get("domainStrategy") != "ForceIPv4")):
+        raise NodeError("The generated Xray configuration does not preserve managed egress.")
+    final_tls_probe(state)
+
+
+def _runtime_policy(state):
+    require_release_policy()
+    info = os_info()
+    if ((info.get("ID"), info.get("VERSION_ID")) != ("ubuntu", "26.04")
+            or platform.machine() != "x86_64" or sys.version_info[:2] != (3, 14)):
+        raise NodeError("Runtime maintenance requires Ubuntu 26.04 amd64 with CPython 3.14.")
+    require_security_report(evaluate_packages(info, package_inventory(), deb_version_compare,
+                                              required_sources=("nginx",), require_nginx_pair=True),
+                            "Installed nginx policy (run update-nginx first)")
+    require_reviewed_nginx_config(state, info)
+    verify_running_nginx_openssl(state)
+    if audit_nginx_executable()["status"] != "PASS" or audit_managed_certbot(state)["status"] != "PASS":
+        raise NodeError("The running nginx executable and managed Certbot must both pass security-check.")
+    if command(["systemctl", "is-active", CERTBOT_SERVICE], check=False).stdout.strip() != "inactive":
+        raise NodeError("Wait for the managed renewal job to finish.")
+    if _panel_private_file(ETC / "panel.env") != "".join(k + "=" + v + "\n" for k, v in panel_env().items()).encode():
+        raise NodeError("Unexpected panel environment.")
+    unit = UNIT_DIR / PANEL_SERVICE
+    _panel_safe_parent(unit)
+    properties = dict(line.split("=", 1) for line in command(
+        ["systemctl", "show", "--all", PANEL_SERVICE, "-p", "FragmentPath", "-p", "DropInPaths", "-p", "NeedDaemonReload"]
+    ).stdout.splitlines())
+    if (unit.is_symlink() or unit.stat().st_uid != 0 or unit.stat().st_mode & 0o022
+            or unit.read_bytes() != panel_unit_contents().encode()
+            or properties != {"FragmentPath": str(unit), "DropInPaths": "", "NeedDaemonReload": "no"}):
+        raise NodeError("The active panel service must match the managed systemd unit.")
+
+
+def _runtime_tree(directory, state):
+    """Fingerprint a stopped private tree, including WAL, SHM, modes and ownership."""
+    fingerprint = hashlib.sha256()
+    for path in [directory, *sorted(directory.rglob("*"))]:
+        info = path.lstat()
+        if ((info.st_uid, info.st_gid) != (state["service_uid"], state["service_gid"])
+                or info.st_mode & 0o7077 or not (stat.S_ISDIR(info.st_mode) or stat.S_ISREG(info.st_mode))
+                or info.st_dev != directory.stat().st_dev):
+            raise NodeError("Unexpected link, mount, mode or owner in the private data tree.")
+        content = None if stat.S_ISDIR(info.st_mode) else _runtime_hash(path)
+        fingerprint.update(json.dumps([str(path.relative_to(directory)), info.st_mode,
+                                       info.st_uid, info.st_gid, content]).encode() + b"\n")
+    return fingerprint.hexdigest()
+
+
+def _runtime_binding(state):
+    node = {k: state[k] for k in ("domain", "cert_name", "created_utc", "service_uid", "service_gid",
+                                 "bind_ip", "transport", "inbound_port", "panel_port")}
+    return {**node, "egress_ip": egress_settings(state)}
+
+
+def _runtime_space(*requests):
+    """Include rollback space in the budget, even on a single filesystem."""
+    volumes = {}
+    for path, size in requests:
+        device = path.stat().st_dev
+        volumes[device] = volumes.get(device, 16 * 1024**2) + size
+        if shutil.disk_usage(path).free < volumes[device]:
+            raise NodeError("Insufficient free space for maintenance and recovery on " + str(path))
+
+
+def _runtime_size(root):
+    return sum(path.lstat().st_size + 4096 for path in root.rglob("*"))
+
+
+def _runtime_layout():
+    """Rollback needs a renameable data directory, including across a reboot."""
+    # The fixed DATA prefix has no escaped characters. Check the kernel's
+    # mount point column so same-device bind mounts cannot pass a st_dev test.
+    mountinfo = Path("/proc/self/mountinfo").read_bytes()
+    prefix = os.fsencode(DATA)
+    if DATA.is_symlink() or not mountinfo.strip():
+        raise NodeError("Cannot verify the managed data directory layout.")
+    for line in mountinfo.splitlines():
+        fields = line.split()
+        if len(fields) < 10 or b"-" not in fields[6:] or not fields[4].startswith(b"/"):
+            raise NodeError("Cannot verify the system mount table.")
+        if fields[4] == prefix or fields[4].startswith(prefix + b"/"):
+            raise NodeError("Runtime recovery requires an ordinary data directory without child or bind mounts.")
+
+
+def _runtime_checkpoint(name, *, create=False):
+    if not isinstance(name, str) or not re.fullmatch(r"runtime-[0-9a-f]{24}", name):
+        raise NodeError("Invalid runtime checkpoint identifier.")
+    _panel_safe_parent(CHECKPOINT_ROOT)
+    if create:
+        CHECKPOINT_ROOT.mkdir(mode=0o700, exist_ok=True)
+    checkpoint = CHECKPOINT_ROOT / name
+    for directory in (CHECKPOINT_ROOT, checkpoint):
+        if create and directory == checkpoint:
+            directory.mkdir(mode=0o700)
+        info = directory.lstat()
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or stat.S_IMODE(info.st_mode) != 0o700:
+            raise NodeError("Runtime checkpoints require private root-owned directories.")
+    return checkpoint
+
+
+def _runtime_snapshot(checkpoint, state):
+    _runtime_images(state, RUNTIME_032)
+    before = _runtime_tree(DATA, state)
+    command(["cp", "-a", "--reflink=auto", "--", DATA, checkpoint / "data"], timeout=600, secret=True)
+    shutil.copyfile(OPT / "x-ui", checkpoint / "x-ui")
+    if (_runtime_tree(checkpoint / "data", state) != before or _runtime_tree(DATA, state) != before
+            or _runtime_hash(checkpoint / "x-ui") != RUNTIME_032[0]):
+        raise NodeError("Stopped runtime snapshot did not verify.")
+    record = {"checkpoint": checkpoint.name, "node": _runtime_binding(state), "data_sha256": before,
+              "source": SECURITY_031_BUNDLE[1], "target": RELEASE_SHA256}
+    write_file(checkpoint / "record.json", json.dumps(record))
+    os.sync()
+    return record
+
+
+def _runtime_verify_snapshot(checkpoint, state, record):
+    saved = json.loads(_panel_private_file(checkpoint / "record.json"))
+    expected = {"checkpoint": checkpoint.name, "node": _runtime_binding(state),
+                "source": SECURITY_031_BUNDLE[1], "target": RELEASE_SHA256}
+    if (not isinstance(saved, dict) or record != saved or any(saved.get(key) != value for key, value in expected.items())
+            or _runtime_tree(checkpoint / "data", state) != saved.get("data_sha256")
+            or _runtime_hash(checkpoint / "x-ui") != RUNTIME_032[0]
+            or _runtime_hash(checkpoint / "data/xray/xray-linux-amd64") != RUNTIME_032[1]):
+        raise NodeError("Runtime checkpoint is incomplete, altered or belongs to another installation.")
+
+
+def _runtime_stop():
+    command(["systemctl", "stop", PANEL_SERVICE])
+    if command(["systemctl", "is-active", PANEL_SERVICE], check=False).stdout.strip() != "inactive":
+        raise NodeError("The panel must be stopped before touching its data.")
+
+
+def _runtime_stage(source, target, digest, mode, owner=(0, 0)):
+    fd, name = tempfile.mkstemp(prefix=".sitekit-", dir=target.parent)
+    try:
+        with os.fdopen(fd, "wb") as stream, source.open("rb") as incoming:
+            shutil.copyfileobj(incoming, stream)
+            stream.flush()
+            os.fchown(stream.fileno(), *owner)
+            os.fchmod(stream.fileno(), mode)
+            os.fsync(stream.fileno())
+        verify_digest(name, digest)
+        os.replace(name, target)
+    finally:
+        with contextlib.suppress(FileNotFoundError):
+            os.unlink(name)
+
+
+def _runtime_migrate(extracted, state, checkpoint, record):
+    # With ExecStart absent, an interrupted switch cannot boot a mismatched
+    # panel and database. Restore uses the sealed local checkpoint only.
+    pending = ETC / "runtime-pending.json"
+    write_file(pending, json.dumps(record))
+    os.sync()
+    hold = OPT / ("." + checkpoint.name)
+    os.replace(OPT / "x-ui", hold)
+    os.sync()
+    candidate = OPT / ("." + checkpoint.name + ".new")
+    _runtime_stage(extracted / "x-ui/x-ui", candidate, RUNTIME_040[0], 0o755)
+    _runtime_stage(extracted / "x-ui/bin/xray-linux-amd64", DATA / "xray/xray-linux-amd64",
+                   RUNTIME_040[1], 0o700, (state["service_uid"], state["service_gid"]))
+    environment = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "HOME": str(DATA), "LANG": "C.UTF-8", **panel_env()}
+    previous_mask = os.umask(0o077)
+    try:
+        command(["/usr/sbin/runuser", "-u", USER, "--", candidate, "migrate"],
+                env=environment, cwd=DATA, timeout=600, secret=True)
+    finally:
+        os.umask(previous_mask)
+    db_uri = (DATA / "panel/x-ui.db").as_uri() + "?mode=ro"
+    with contextlib.closing(sqlite3.connect(db_uri, uri=True)) as db:
+        if db.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
+            raise NodeError("SQLite integrity check failed after migration.")
+        for name in ("OutboundFlatServerFix", "OutboundMultiplexFix", "RefusedStreamValuesFix"):
+            if db.execute("SELECT COUNT(*) FROM history_of_seeders WHERE seeder_name=?", (name,)).fetchone() != (1,):
+                raise NodeError("The expected outbound migration was not recorded exactly once.")
+    verify_panel_database(state)
+    os.sync()
+    os.replace(candidate, OPT / "x-ui")
+    command(["systemctl", "start", PANEL_SERVICE])
+    _runtime_live(state, RUNTIME_040)
+    _runtime_policy(state)
+    marker = {"domain": state["domain"], "cert_name": state["cert_name"],
+              "release_version": RELEASE_VERSION, "release_sha256": RELEASE_SHA256,
+              "certbot_backend": state["certbot_backend"],
+              "restore_stock_certbot_timer": state.get("restore_stock_certbot_timer", False),
+              "rollback": record}
+    write_file(ETC / "runtime-release.json", json.dumps(marker, indent=2) + "\n")
+    os.sync()
+    hold.unlink()
+    pending.unlink()
+    os.sync()
+
+
+def _runtime_restore(checkpoint, state, record):
+    _runtime_verify_snapshot(checkpoint, state, record)
+    _runtime_space((DATA.parent, _runtime_size(checkpoint / "data")), (OPT, (checkpoint / "x-ui").stat().st_size))
+    # Copy to the data filesystem first. Leave post-upgrade writes in a
+    # separate private directory, including on an automatic rollback.
+    recovery = Path(tempfile.mkdtemp(prefix=".sitekit-restore-", dir=DATA.parent))
+    log("Private recovery directory: " + str(recovery))
+    staged = recovery / "original"
+    command(["cp", "-a", "--reflink=auto", "--", checkpoint / "data", staged], timeout=600, secret=True)
+    if _runtime_tree(staged, state) != record["data_sha256"]:
+        raise NodeError("Restored data did not match the pre-upgrade snapshot.")
+    binary = OPT / ("." + checkpoint.name + ".restore")
+    _runtime_stage(checkpoint / "x-ui", binary, RUNTIME_032[0], 0o755)
+    _runtime_stop()
+    pending = ETC / "runtime-pending.json"
+    write_file(pending, json.dumps(record))
+    os.sync()
+    if (OPT / "x-ui").exists():
+        os.replace(OPT / "x-ui", OPT / ("." + checkpoint.name))
+    os.sync()
+    if DATA.exists():
+        os.replace(DATA, recovery / "displaced")
+    os.replace(staged, DATA)
+    os.sync()
+    os.replace(binary, OPT / "x-ui")
+    (ETC / "runtime-release.json").unlink(missing_ok=True)
+    _runtime_images(state, RUNTIME_032)
+    if _runtime_tree(DATA, state) != record["data_sha256"]:
+        raise NodeError("Restored data changed before service start.")
+    log("Restored the original stopped data and both executables. SHA-256 checks passed.")
+    command(["systemctl", "start", PANEL_SERVICE])
+    _runtime_live(state, RUNTIME_032)
+    for suffix in ("", ".new"):
+        (OPT / ("." + checkpoint.name + suffix)).unlink(missing_ok=True)
+    pending.unlink()
+    os.sync()
+    log("Restored v0.3.2. Go 1.27.4 remains BLOCKED. Expect security-check exit 2.")
+
+
+def _runtime_update(archive, state):
+    marker = ETC / "runtime-release.json"
+    active = runtime_state(state)
+    if (active.get("release_version"), active.get("release_sha256")) == SECURITY_APPROVED_BUNDLE:
+        _runtime_live(state, RUNTIME_040)
+        if marker.exists():
+            saved = json.loads(_panel_private_file(marker)).get("rollback")
+            if not isinstance(saved, dict):
+                raise NodeError("Missing runtime rollback record.")
+            _runtime_verify_snapshot(_runtime_checkpoint(saved.get("checkpoint")), state, saved)
+        log("Runtime already verified. No changes.")
+        return
+    if marker.exists() or marker.is_symlink() or state.get("app_version") != "0.3.2":
+        raise NodeError("Only an original standalone v0.3.2 installation is supported.")
+    _runtime_live(state, RUNTIME_032)
+    with tempfile.TemporaryDirectory(prefix="sitekit-update-") as work:
+        local = Path(work) / "runtime.tar.gz"
+        shutil.copyfile(archive, local)
+        verify_digest(local, RELEASE_SHA256)
+        extracted = Path(work) / "release"
+        extract_release(local, extracted)
+        verify_digest(extracted / "x-ui/x-ui", RUNTIME_040[0])
+        verify_digest(extracted / "x-ui/bin/xray-linux-amd64", RUNTIME_040[1])
+        checkpoint = _runtime_checkpoint("runtime-" + secrets.token_hex(12), create=True)
+        size = _runtime_size(DATA)
+        old = (OPT / "x-ui").stat().st_size
+        _runtime_space((checkpoint, size + old), (OPT, old + (extracted / "x-ui/x-ui").stat().st_size),
+                       (DATA.parent, size + (extracted / "x-ui/bin/xray-linux-amd64").stat().st_size
+                        + 2 * (DATA / "panel/x-ui.db").stat().st_size))
+        log("Runtime checkpoint: " + checkpoint.name)
+        _runtime_stop()
+        try:
+            record = _runtime_snapshot(checkpoint, state)
+        except BaseException:
+            command(["systemctl", "start", PANEL_SERVICE])
+            raise
+        try:
+            _runtime_migrate(extracted, state, checkpoint, record)
+        except BaseException as failure:
+            log("Upgrade failed. Restoring the pre-upgrade snapshot.")
+            try:
+                _runtime_stop()
+                _runtime_restore(checkpoint, state, record)
+            except BaseException as recovery_error:
+                raise NodeError("Recovery incomplete. Preserve the checkpoint and run rollback-runtime with "
+                                "--checkpoint " + checkpoint.name) from recovery_error
+            raise NodeError("Upgrade failed (" + type(failure).__name__ + "). Original runtime restored.") from failure
+    log("Runtime upgrade verified. Retain the private checkpoint for rollback.")
+
+
+def runtime_maintenance(args):
+    if os.geteuid() != 0:
+        raise NodeError("Runtime maintenance requires root.")
+    with _panel_maintenance_lock():
+        _panel_private_file(STATE_FILE)
+        state = load_state()
+        if args.confirm_domain != state["domain"] or (state.get("status"), state.get("stage")) != ("ready", "complete"):
+            raise NodeError("Runtime maintenance requires a ready/complete node and its exact domain.")
+        if (state.get("certbot_backend") != "managed-venv" or state.get("nginx_openssl") != "managed"
+                or (state.get("release_version"), state.get("release_sha256")) not in (SECURITY_031_BUNDLE, SECURITY_APPROVED_BUNDLE)):
+            raise NodeError("Unrecognized runtime identity or installation profile.")
+        account = pwd.getpwnam(USER)
+        if (account.pw_uid, account.pw_gid) != (state.get("service_uid"), state.get("service_gid")):
+            raise NodeError("Unexpected panel service identity.")
+        _panel_safe_parent(OPT / "x-ui")
+        _panel_safe_parent(DATA)
+        _runtime_layout()
+        _runtime_policy(state)
+        pending = ETC / "runtime-pending.json"
+        if args.operation == "update-runtime":
+            if pending.exists() or pending.is_symlink():
+                raise NodeError("Interrupted runtime change. Use rollback-runtime with its checkpoint first.")
+            archive = Path(args.release_archive)
+            if not archive.is_file() or archive.stat().st_size > MAX_ARCHIVE_BYTES:
+                raise NodeError("Expected the pinned local release archive.")
+            verify_digest(archive, RELEASE_SHA256)
+            _runtime_update(archive, state)
+        else:
+            if state.get("app_version") != "0.3.2" or (state["release_version"], state["release_sha256"]) != SECURITY_031_BUNDLE:
+                raise NodeError("No matching v0.3.2 installation to restore.")
+            checkpoint = _runtime_checkpoint(args.checkpoint)
+            if pending.exists() or pending.is_symlink():
+                record = json.loads(_panel_private_file(pending))
+            else:
+                active = runtime_state(state)
+                if (active.get("release_version"), active.get("release_sha256")) != SECURITY_APPROVED_BUNDLE:
+                    raise NodeError("The active runtime does not match this rollback.")
+                record = json.loads(_panel_private_file(ETC / "runtime-release.json")).get("rollback")
+            _runtime_restore(checkpoint, state, record)
+
+
 def status():
     if os.geteuid() != 0:
         raise NodeError("Use sudo to read private installation status.")
@@ -2218,6 +2671,8 @@ def status():
         active = command(["systemctl", "is-active", unit], check=False).stdout.strip()
         log(unit + ": " + active)
     if state["status"] == "ready":
+        if (ETC / "runtime-pending.json").exists() or (ETC / "runtime-pending.json").is_symlink():
+            raise NodeError("Incomplete runtime maintenance. Use rollback-runtime with the saved checkpoint.")
         ensure_private_listeners()
         verify_panel_database(state)
         final_tls_probe(state)
@@ -2338,6 +2793,12 @@ def main(argv=None):
     credentials_parser = sub.add_parser("credentials", help="Print the root-only saved panel credentials and VLESS link.")
     credentials_parser.add_argument("--qr", action="store_true", help="Also display one plain-text VLESS QR code; read-only unless --refresh-file is used.")
     credentials_parser.add_argument("--refresh-file", action="store_true", help="Regenerate the private access file with QR, preserving all accounts/settings; print only its path unless --qr is also used.")
+    upgrade_parser = sub.add_parser("update-runtime", help="Upgrade a managed v0.3.2 panel and Xray with a stopped DB snapshot.")
+    upgrade_parser.add_argument("--confirm-domain", required=True)
+    upgrade_parser.add_argument("--release-archive", required=True, help="Local digest-pinned SiteKit runtime archive.")
+    rollback_parser = sub.add_parser("rollback-runtime", help="Restore the original stopped v0.3.2 data and executables. Later writes leave the active DB.")
+    rollback_parser.add_argument("--confirm-domain", required=True)
+    rollback_parser.add_argument("--checkpoint", required=True, help="The runtime-... identifier printed by update-runtime.")
     remove_parser = sub.add_parser("uninstall", help="Delete only this installation's services, DB, website and credentials.")
     remove_parser.add_argument("--confirm-domain", required=True)
     remove_parser.add_argument("--keep-certificate", action="store_true", help="Keep the issued certificate; this intentionally prevents a fresh install until it is removed.")
@@ -2359,12 +2820,20 @@ def main(argv=None):
             raise SystemExit(code)
     elif args.operation == "update-nginx":
         update_nginx(args)
+    elif args.operation in ("update-runtime", "rollback-runtime"):
+        try:
+            runtime_maintenance(args)
+        except (KeyError, TypeError, IndexError, sqlite3.Error) as error:
+            raise NodeError("Cannot verify runtime metadata or SQLite state. Preserve any private checkpoint.") from error
     elif args.operation == "panel-access":
         panel_access(args)
     elif args.operation == "credentials":
         credentials(args)
     elif args.operation == "uninstall":
-        uninstall(args)
+        with _panel_maintenance_lock():
+            if (ETC / "runtime-pending.json").exists() or (ETC / "runtime-pending.json").is_symlink():
+                raise NodeError("Recover the pending runtime operation before uninstalling.")
+            uninstall(args)
 
 
 if __name__ == "__main__":

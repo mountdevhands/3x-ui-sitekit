@@ -3,8 +3,27 @@ Copyright 2023, Vladimír Gorej
 openapi-path-templating is licensed under Apache 2.0 license.
 Copy of the Apache 2.0 license can be found in `LICENSE` file.
 
-OpenAPI Specification 3.1.x
+OpenAPI Specification 3.1.x and 3.2.x
 Copyright The Linux Foundation
 Fragments of the specification text are embedded in `README.md`.
 Definition of `template-expression-param-name` ABNF non-terminal is based on the OpenAPI Specification ABNF.
 Copy of the Apache 2.0 license can be found in `LICENSE` file.
+
+Uniform Resource Identifier (URI): Generic Syntax
+Copyright (C) The Internet Society (2005).
+https://www.rfc-editor.org/rfc/rfc3986
+ABNF rules `pchar`, `unreserved`, `pct-encoded` and `sub-delims` (grammar.bnf) and certain texts
+within the README.md file are taken from this document and are subject to the rights, licenses
+and restrictions contained in BCP 78.
+
+Augmented BNF for Syntax Specifications: ABNF
+Copyright (C) The IETF Trust (2008).
+https://www.rfc-editor.org/rfc/rfc5234
+Core ABNF rules `ALPHA`, `DIGIT` and `HEXDIG` (grammar.bnf) are taken from this document
+and are subject to the rights, licenses and restrictions contained in BCP 78.
+
+URI Template
+Copyright (c) 2012 IETF Trust and the persons identified as the document authors. All rights reserved.
+https://www.rfc-editor.org/rfc/rfc6570
+Majority of ABNF grammar (uri-template/grammar.bnf) and certain texts within the README.md file
+are licensed under Revised BSD License - https://spdx.org/licenses/BSD-3-Clause.html.

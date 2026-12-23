@@ -99,6 +99,29 @@ def http_fixture(responder):
         thread.join(timeout=2)
 
 
+class BootstrapGuards(unittest.TestCase):
+    def test_new_client_uses_a_portable_name(self):
+        args = mock.Mock(transport="xhttp", site_dir="fixture", panel_access="ssh",
+                         panel_allow=None, site_title=None, site_description=None, email=None)
+        with mock.patch.object(core, "free_port", side_effect=[2054, 2055, 2056]):
+            state = core.new_state({"domain": "node.example.test"}, args)
+        settings = json.loads(core.build_inbound(state)["settings"])
+        self.assertEqual(settings["clients"][0]["email"], "HTTPS-Node")
+
+    def test_local_stats_api_wait_is_bounded_and_read_only(self):
+        state = {"api_port": 2055}
+        responses = [mock.Mock(returncode=1), mock.Mock(returncode=0, stdout="bad"),
+                     mock.Mock(returncode=0, stdout='{"stat": []}')]
+        with mock.patch.object(core, "command", side_effect=responses) as run, mock.patch.object(core.time, "sleep"):
+            core.wait_xray_api(state)
+            self.assertEqual(run.call_count, 3)
+            for args, kwargs in run.call_args_list:
+                self.assertEqual(args[0][1:], ["api", "statsquery", "--server=127.0.0.1:2055"])
+                self.assertTrue(kwargs["secret"])
+            with self.assertRaises(core.NodeError):
+                core.wait_xray_api(state, seconds=0)
+
+
 class DigestAndExtractionGuards(unittest.TestCase):
     def test_sha256_mismatch_is_rejected(self):
         with tempfile.TemporaryDirectory(prefix="https-node-digest-") as temporary:

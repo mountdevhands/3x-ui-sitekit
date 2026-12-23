@@ -10,10 +10,10 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "412fd80c36f6547017fee6e63f0197150a30425c162f75bd1c0228c993e6e288"
+          "content": "798224d7b717e9638e6dc4d378cd4d7cc120183537c8fc92c6ef805ccd13310c"
         }
       ],
-      "version": "0.3.1"
+      "version": "0.4.0"
     }
   },
   "components": [
@@ -46,30 +46,19 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "c088ddac2e8bda6bd629bdef94be96b3bfb4d7c16e9a5c65e4003246e3824f90"
+          "content": "876922059bdc6fe72e29319607dcc00a9cfd0644ac1b1c5b00b96a562efaa516"
         }
       ],
-      "version": "26.10.21",
+      "version": "26.12.22",
       "components": [
         {
           "type": "library",
-          "name": "github.com/andybalholm/brotli",
-          "version": "v1.2.7",
-          "properties": [
-            {
-              "name": "sitekit:go:moduleSum",
-              "value": "h1:UgafRPGMam5ySHfRkhthMqOFA6IFoeF3D7mWIDLjG5A="
-            }
-          ]
-        },
-        {
-          "type": "library",
           "name": "github.com/apernet/quic-go",
-          "version": "v0.61.1-0.20260806010916-184d081eef3e",
+          "version": "v0.65.1-0.20261109005002-2895f039137a",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:5mgtR5gwIgBKMiGI1QdXldZZ+SNor06Nbu1wCBulQBg="
+              "value": "h1:uCIlOCbXUtBkFk47HxIkQieCkV+zKv5VCDawLtj3Pkc="
             }
           ]
         },
@@ -153,22 +142,22 @@
         {
           "type": "library",
           "name": "github.com/klauspost/compress",
-          "version": "v1.20.3",
+          "version": "v1.20.4",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:zWNoFqq/lSuYQRim3dUXlXeA0IqwuZGicdG5ZTfY5j4="
+              "value": "h1:dD0v/bvxtjCBqQu6sx1TNWkalEY5lNTIe+HY9w8TeNI="
             }
           ]
         },
         {
           "type": "library",
           "name": "github.com/klauspost/cpuid/v2",
-          "version": "v2.4.1",
+          "version": "v2.4.2",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:I9KxadAkvo+QjtcEE2f2tyfEvmIla/T0m+14PrZNl0U="
+              "value": "h1:xRw7IZEsAgVCp6trS/DgWbTAqpixhmywgVgBjYGg1bQ="
             }
           ]
         },
@@ -208,11 +197,22 @@
         {
           "type": "library",
           "name": "github.com/miekg/dns",
-          "version": "v1.1.73",
+          "version": "v1.1.74",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:uhT8nJxmTrPJYClxVxTCX+CVn6qnzSiybRk72Z6DgrE="
+              "value": "h1:L8cDl5Wp6b/17P0GWzWj1kikjJZ1iGhoqSwcxpM1Vok="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/molecule-man/go-brrr",
+          "version": "v1.2.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:dOJU45BC3Gc2WXoxAW0rgCAgVuu2gruAOGncfieA0Jw="
             }
           ]
         },
@@ -230,11 +230,11 @@
         {
           "type": "library",
           "name": "github.com/pion/dtls/v3",
-          "version": "v3.1.5",
+          "version": "v3.1.16",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:9xJtVsHwMYeSjPp5Hh1FTis4DchnQWtnOa5o+6ygqfc="
+              "value": "h1:xZgZsNO24nM3wNGHvmKCt/6J6nwy6KORjFY0YlQGDdA="
             }
           ]
         },
@@ -273,12 +273,23 @@
         },
         {
           "type": "library",
-          "name": "github.com/pires/go-proxyproto",
-          "version": "v0.15.0",
+          "name": "github.com/pion/transport/v5",
+          "version": "v5.0.0",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:dTshmNbFm/D+0+sbrxUuddPOZ5Y0B7c5NhtsBkm6LqI="
+              "value": "h1:XWdfCnG6oLaTp07Sr4lbyWVs+MXuaD3eggUsSn6LK90="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/pires/go-proxyproto",
+          "version": "v0.16.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:9KYT/fM3wpjT8bdMEj/7FBcoiUG1KyzEjRYnPu+vz7A="
             }
           ]
         },
@@ -296,11 +307,11 @@
         {
           "type": "library",
           "name": "github.com/refraction-networking/utls",
-          "version": "v1.8.3-0.20260301010127-aa6edf4b11af",
+          "version": "v1.8.3-0.20261108164504-a13c59ffe98b",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:er2acxbi3N1nvEq6HXHUAR1nTWEJmQfqiGR8EVT9rfs="
+              "value": "h1:Mi/DuaTxHeNIQ9g1ylZicAqa6Cb9wkHRiNtQH9uZ7Ts="
             }
           ]
         },
@@ -351,11 +362,11 @@
         {
           "type": "library",
           "name": "github.com/xtls/reality",
-          "version": "v0.0.0-20261014101318-83f621788ca8",
+          "version": "v0.0.0-20261108101329-4bb46b2afd8b",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:RjLnVvlzK4q6zWaSBPNRGsrgx2fbJDeUWffjw574uzs="
+              "value": "h1:fAn11r21QiUY2oAGwENWb5ummjhWwMcs2WzkbjDMh+k="
             }
           ]
         },
@@ -384,11 +395,11 @@
         {
           "type": "library",
           "name": "golang.org/x/crypto",
-          "version": "v0.59.0",
+          "version": "v0.61.0",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:xS2jhqYbzNrpvkWP2YTDf4TJwBy3ykR03i8vFDxEc7c="
+              "value": "h1:+NM0C+V6ik1W6g+IfnOCluS/oMe9xRcsUPWL5QRmLqU="
             }
           ]
         },
@@ -417,11 +428,11 @@
         {
           "type": "library",
           "name": "golang.org/x/net",
-          "version": "v0.62.0",
+          "version": "v0.65.0",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:18ELalfM5+XNRwzM2nYqXsZQ9ByS1uhj2O/U7+5jqRY="
+              "value": "h1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw="
             }
           ]
         },
@@ -439,22 +450,22 @@
         {
           "type": "library",
           "name": "golang.org/x/sys",
-          "version": "v0.50.0",
+          "version": "v0.51.0",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs="
+              "value": "h1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s="
             }
           ]
         },
         {
           "type": "library",
           "name": "golang.org/x/text",
-          "version": "v0.44.0",
+          "version": "v0.45.0",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:YItdp/mQNGnsmrgpcdA5yQ3bnRxCfo/Tj/iByGW9GGo="
+              "value": "h1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs="
             }
           ]
         },
@@ -472,22 +483,22 @@
         {
           "type": "library",
           "name": "google.golang.org/genproto/googleapis/rpc",
-          "version": "v0.0.0-20260706201446-f0a921348800",
+          "version": "v0.0.0-20260921155816-b14227669459",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:qEHAMpSaUhtD0p3NbEEI83HwNGFxEwaSJ1G9PLnCBZE="
+              "value": "h1:b0xCahf3FK2m2Cv0p4vTozGPWncCvLfwV86UNg8xWU8="
             }
           ]
         },
         {
           "type": "library",
           "name": "google.golang.org/grpc",
-          "version": "v1.84.0",
+          "version": "v1.86.0",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:soMyaPJ8pAak5PIQ0DGBUir0XRo2fRoMqhNWMLlLxO0="
+              "value": "h1:6fjQ2dP70r1tBE0hu+9JwTqJQFM4DtwWP/nh21yt97k="
             }
           ]
         },
@@ -527,11 +538,11 @@
         {
           "type": "library",
           "name": "lukechampine.com/blake3",
-          "version": "v1.4.1",
+          "version": "v1.5.3",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:I3Smz7gso8w4/TunLKec6K2fn+kyKtDxr/xcQEN84Wg="
+              "value": "h1:q4Ru9Zisjt/knP3KQYuk63VDPnREbSOA6cuL6UwrDlI="
             }
           ]
         }
@@ -539,11 +550,11 @@
       "externalReferences": [
         {
           "type": "build-meta",
-          "url": "https://raw.githubusercontent.com/mountdevhands/3x-ui-sitekit/v0.3.1/dependencies/verified/xray-buildinfo.txt",
+          "url": "urn:sha256:82a5663047886047916ec5d5ed24e7b5575a4eec8bc5d159432d35081d749033",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "3d4edbeaad20bec8d0dae72ce871b6af15e0de052783d926aa72afce2426f4ac"
+              "content": "82a5663047886047916ec5d5ed24e7b5575a4eec8bc5d159432d35081d749033"
             }
           ]
         }
@@ -658,7 +669,7 @@
       "externalReferences": [
         {
           "type": "build-meta",
-          "url": "https://raw.githubusercontent.com/mountdevhands/3x-ui-sitekit/v0.3.1/dependencies/cryptography/Cargo.lock",
+          "url": "urn:sha256:98778208027ce05bfff0db88c290f28355eb20e685f0c728775359fb91a1a4c4",
           "hashes": [
             {
               "alg": "SHA-256",
@@ -865,10 +876,10 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "752c24d37e9fa196eb53d1cf06774108e659282be45a46ff70bbdacee9f1dcf1"
+          "content": "c086de1251ac1adc42468a8cb479014183b27f526e7c0da9dd2c455ff1c35b3b"
         }
       ],
-      "version": "3.11.0",
+      "version": "3.13.0",
       "components": [
         {
           "type": "library",
@@ -884,33 +895,22 @@
         {
           "type": "library",
           "name": "github.com/amnezia-vpn/amneziawg-go/v3",
-          "version": "v3.1.20260828",
+          "version": "v3.1.20261116",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:D8d8gGvwXcTxUIsE4z6F6vjy4/VZddu95vMNtOygh1c="
-            }
-          ]
-        },
-        {
-          "type": "library",
-          "name": "github.com/andybalholm/brotli",
-          "version": "v1.2.7",
-          "properties": [
-            {
-              "name": "sitekit:go:moduleSum",
-              "value": "h1:UgafRPGMam5ySHfRkhthMqOFA6IFoeF3D7mWIDLjG5A="
+              "value": "h1:/LZYudfChLgd1qmfKR9gaNg1z4xBW9hyS+Ij0MJNVzo="
             }
           ]
         },
         {
           "type": "library",
           "name": "github.com/apernet/quic-go",
-          "version": "v0.61.1-0.20260806010916-184d081eef3e",
+          "version": "v0.65.1-0.20261109005002-2895f039137a",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:5mgtR5gwIgBKMiGI1QdXldZZ+SNor06Nbu1wCBulQBg="
+              "value": "h1:uCIlOCbXUtBkFk47HxIkQieCkV+zKv5VCDawLtj3Pkc="
             }
           ]
         },
@@ -927,34 +927,45 @@
         },
         {
           "type": "library",
-          "name": "github.com/gin-contrib/gzip",
-          "version": "v1.2.8",
+          "name": "github.com/ghodss/yaml",
+          "version": "v1.0.1-0.20220118164431-d8423dcdf344",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:wDb1thtVsSUe+126xHdgLiWcZqHdWXiBzdZj2yhdUM8="
+              "value": "h1:Arcl6UOIS/kgO2nW3A65HN+7CMjSDP/gofXL4CZt1V4="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/gin-contrib/gzip",
+          "version": "v1.2.10",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:wHeVRAuhY5/CNXEo0gdto+Ajo5FEfKIX9GH15bkzxGs="
             }
           ]
         },
         {
           "type": "library",
           "name": "github.com/gin-contrib/sessions",
-          "version": "v1.1.2",
+          "version": "v1.1.5",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:utWRqOHT/kbqxxqF/mtutV9wfGLi1+uu5YuvWUhj/Ow="
+              "value": "h1:fpZcEZMe2qQQGmWpueLte5Qj6hHzmr8fJPMK+DJybUY="
             }
           ]
         },
         {
           "type": "library",
           "name": "github.com/gin-contrib/sse",
-          "version": "v1.1.2",
+          "version": "v1.2.1",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:MU2fgl1RrdYTMcgJLtz2kJF+vPg3xrqaaKfUUU18tCo="
+              "value": "h1:VAN6YEQlc6DbKmGYzSHZ72JWk5fp4gZaDwie4+bXx7s="
             }
           ]
         },
@@ -1016,22 +1027,22 @@
         {
           "type": "library",
           "name": "github.com/go-playground/validator/v10",
-          "version": "v10.30.5",
+          "version": "v10.30.6",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:YyCXvVShZbs2Sm3Mb53eNOlhRXctSOzW5QJAouCTZL4="
+              "value": "h1:E+mymlPNRzAMNz1FShrRvLeGWcprF5w305eLLgWieuo="
             }
           ]
         },
         {
           "type": "library",
           "name": "github.com/goccy/go-json",
-          "version": "v0.11.2",
+          "version": "v0.12.0",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:jdZv93Tt4ioR8yW1CoNsvSxrcZlCXAUU1aZXN7gpXUA="
+              "value": "h1:pD+oWouAiz4yruwXIt/iT+lOMeyhr1aTtxzaMP/RgVI="
             }
           ]
         },
@@ -1054,6 +1065,17 @@
             {
               "name": "sitekit:go:moduleSum",
               "value": "h1:CVpQJjYgC4VbzxeGVHfvZrv1ctoYCAI8vbl07Fcxlyg="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/google/jsonschema-go",
+          "version": "v0.4.4",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:k03Le9wYXSzMRJZB4BoxSAKSj74rfP6iSLQpxAkRYRA="
             }
           ]
         },
@@ -1104,33 +1126,33 @@
         {
           "type": "library",
           "name": "github.com/gorilla/websocket",
-          "version": "v1.5.3",
+          "version": "v1.5.4-0.20240701034025-d67f41855da4",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg="
+              "value": "h1:PYKzliEgITjLJoJqbV90S0YRaG8LNAsICH6fp6MApC0="
             }
           ]
         },
         {
           "type": "library",
-          "name": "github.com/grbit/go-json",
-          "version": "v0.11.0",
+          "name": "github.com/hamedsanaei/openvpn-go",
+          "version": "v0.2.0",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:bAbyMdYrYl/OjYsSqLH99N2DyQ291mHy726Mx+sYrnc="
+              "value": "h1:j2332wUmJ88at9JfFjparZaZiI/RUbpHLh15NfdP3ac="
             }
           ]
         },
         {
           "type": "library",
           "name": "github.com/huin/goupnp",
-          "version": "v1.3.0",
+          "version": "v1.3.1",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:UvLUlWDNpoUdYzb2TCn+MuTWtcjXKSza2n6CBdQ0xXc="
+              "value": "h1:n8259zVoE4BU7dBCQEUlwZK1h0Z3pxZ58ov0xbJuIQU="
             }
           ]
         },
@@ -1159,22 +1181,22 @@
         {
           "type": "library",
           "name": "github.com/jackc/pgx/v5",
-          "version": "v5.11.0",
+          "version": "v5.13.0",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:IzBBtyK9AHqf98cctWFifYSci2hgQR/cd56wB4p+ogg="
+              "value": "h1:Hl08k64maU0nrRyVUEbwCnK6/gT0EhMrtAqBHz9/gA4="
             }
           ]
         },
         {
           "type": "library",
           "name": "github.com/jackc/puddle/v2",
-          "version": "v2.2.3",
+          "version": "v2.2.4",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:f8HoREISb3l5eO9coPgK7U3hKLhWGokOFVcThl5jrao="
+              "value": "h1:N6Mz6EGB9DL0bz3OEfxJ7eoOpjRHnnjpOh+G8kbLoG8="
             }
           ]
         },
@@ -1236,33 +1258,33 @@
         {
           "type": "library",
           "name": "github.com/klauspost/compress",
-          "version": "v1.20.3",
+          "version": "v1.21.0",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:zWNoFqq/lSuYQRim3dUXlXeA0IqwuZGicdG5ZTfY5j4="
+              "value": "h1:sGk6j2IOVftytfzKQhHFlCqk29knNsn5S4tp4k0vNGw="
             }
           ]
         },
         {
           "type": "library",
           "name": "github.com/klauspost/cpuid/v2",
-          "version": "v2.4.1",
+          "version": "v2.4.2",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:I9KxadAkvo+QjtcEE2f2tyfEvmIla/T0m+14PrZNl0U="
+              "value": "h1:xRw7IZEsAgVCp6trS/DgWbTAqpixhmywgVgBjYGg1bQ="
             }
           ]
         },
         {
           "type": "library",
           "name": "github.com/koron/go-ssdp",
-          "version": "v0.9.1",
+          "version": "v0.9.2",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:zvxbAAuJftJIZ8Jh8mda+LI7V92hYZf/sKprmOxpxwA="
+              "value": "h1:s7YOSyV2Sch54U4+JGtiT+qgyUUKqbHbelgAV5PBCu0="
             }
           ]
         },
@@ -1313,55 +1335,66 @@
         {
           "type": "library",
           "name": "github.com/mattn/go-sqlite3",
-          "version": "v1.14.52",
+          "version": "v1.14.55",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:wVbm2Qnf4OXkqhBTSPuCRZDRnxfbVrrmiCEroVdog8U="
+              "value": "h1:U2ipyCnQu8LPVzG8ukhA10DbSje3G/Dr9NOV4oGd31g="
             }
           ]
         },
         {
           "type": "library",
           "name": "github.com/miekg/dns",
-          "version": "v1.1.73",
+          "version": "v1.1.74",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:uhT8nJxmTrPJYClxVxTCX+CVn6qnzSiybRk72Z6DgrE="
+              "value": "h1:L8cDl5Wp6b/17P0GWzWj1kikjJZ1iGhoqSwcxpM1Vok="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/modelcontextprotocol/go-sdk",
+          "version": "v1.9.1",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:rNIV7/c0NLIZpknHmxmdQsl8APoJOUpH/L+vf0NChvI="
             }
           ]
         },
         {
           "type": "library",
           "name": "github.com/molecule-man/go-brrr",
-          "version": "v1.3.0",
+          "version": "v1.3.2-0.20261101111244-7f3bd1ff320b",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:KEGPkUk9PYFw5+Sv/evCOSU5OmMDXCGFqQ9YjRB7GeU="
+              "value": "h1:nmBjbiedGGlb7TMOlvbY3dQgPc0Zal4sN2stR3PgrSc="
             }
           ]
         },
         {
           "type": "library",
           "name": "github.com/mymmrac/telego",
-          "version": "v1.12.1",
+          "version": "v1.14.0",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:yx1T5pPSNsU3BjLR7jnfY0D4dtL9caH58Y9e8uzjR88="
+              "value": "h1:6wI282H2dXYTgJjESckU29vVDZhpC/kfxuCaeyG9vF8="
             }
           ]
         },
         {
           "type": "library",
           "name": "github.com/nicksnyder/go-i18n/v2",
-          "version": "v2.6.1",
+          "version": "v2.7.0",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:JDEJraFsQE17Dut9HFDHzCoAWGEQJom5s0TRd17NIEQ="
+              "value": "h1:oiVQUmuCeNggvm/fUVb6/R0aP82BDVphZnmVHwut+J0="
             }
           ]
         },
@@ -1373,6 +1406,17 @@
             {
               "name": "sitekit:go:moduleSum",
               "value": "h1:lDH9UUVJtmYCjyT0CI4q8xvlXPxeZ0gYCVvWbmPlp88="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/pelletier/go-toml",
+          "version": "v1.9.5",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:4yBQzkHv+7BHq2PQUZF3Mx0IYxG7LsP222s7Agd3ve8="
             }
           ]
         },
@@ -1390,11 +1434,11 @@
         {
           "type": "library",
           "name": "github.com/pion/dtls/v3",
-          "version": "v3.1.15",
+          "version": "v3.1.16",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:okWk5LNwU21DfhvG8z4wm45knHVSPEdkihwp6BxfQcc="
+              "value": "h1:xZgZsNO24nM3wNGHvmKCt/6J6nwy6KORjFY0YlQGDdA="
             }
           ]
         },
@@ -1423,22 +1467,22 @@
         {
           "type": "library",
           "name": "github.com/pion/transport/v4",
-          "version": "v4.1.1",
+          "version": "v4.1.3",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:kEBtbp1sRad0tnkREDNJ3fmop/CR8p/YxXnpFbn9tqo="
+              "value": "h1:Qf6b/NJRn8J0yJK/Ac/qq9oY6XcKiWiLf9Kxsi0x05o="
             }
           ]
         },
         {
           "type": "library",
           "name": "github.com/pion/transport/v5",
-          "version": "v5.1.1",
+          "version": "v5.1.7",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:Sauq8YJqRopgRfIgnpfKpdpKG14g0N4jWlRgpWsEfN8="
+              "value": "h1:cE0CkAEx6jEco/XExkh5Ghv6y0YPoGIKlORQrpktkfs="
             }
           ]
         },
@@ -1467,22 +1511,22 @@
         {
           "type": "library",
           "name": "github.com/quic-go/quic-go",
-          "version": "v0.64.1",
+          "version": "v0.66.0",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:BCNTP+6x6++OPKrGST2FR3f1tycx8O3QOA3QQv09g70="
+              "value": "h1:NCsBBGZrI2HZC6aKt4I89T5i4Crt39EYNqkh0w2Wgmg="
             }
           ]
         },
         {
           "type": "library",
           "name": "github.com/refraction-networking/utls",
-          "version": "v1.8.3-0.20260301010127-aa6edf4b11af",
+          "version": "v1.8.3-0.20261108164504-a13c59ffe98b",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:er2acxbi3N1nvEq6HXHUAR1nTWEJmQfqiGR8EVT9rfs="
+              "value": "h1:Mi/DuaTxHeNIQ9g1ylZicAqa6Cb9wkHRiNtQH9uZ7Ts="
             }
           ]
         },
@@ -1499,12 +1543,34 @@
         },
         {
           "type": "library",
-          "name": "github.com/shirou/gopsutil/v4",
-          "version": "v4.26.9",
+          "name": "github.com/segmentio/asm",
+          "version": "v1.2.1",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:CaBo/hBFqvlJoLvAQEKdHdf5GD97/MN2ACfyv63+2Ig="
+              "value": "h1:DTNbBqs57ioxAD4PrArqftgypG4/qNpXoJx8TVXxPR0="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/segmentio/encoding",
+          "version": "v0.5.4",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:OW1VRern8Nw6ITAtwSZ7Idrl3MXCFwXHPgqESYfvNt0="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/shirou/gopsutil/v4",
+          "version": "v4.26.11",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:o1ZqIGUDTc3L0t245IEnQI3Yso8EVFunN/Kb2DpqTsc="
             }
           ]
         },
@@ -1566,11 +1632,11 @@
         {
           "type": "library",
           "name": "github.com/valyala/fasthttp",
-          "version": "v1.76.0",
+          "version": "v1.83.0",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:QitrT4foDQuqvUnr/hzmQUDbYzV12Zz4vkLOlipU4Cw="
+              "value": "h1:ItCR+a6Ul1dmWRHUGK5qMREcYcndRc8lRZTy6ygwGug="
             }
           ]
         },
@@ -1632,22 +1698,33 @@
         {
           "type": "library",
           "name": "github.com/xtls/reality",
-          "version": "v0.0.0-20261014101318-83f621788ca8",
+          "version": "v0.0.0-20261108101329-4bb46b2afd8b",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:RjLnVvlzK4q6zWaSBPNRGsrgx2fbJDeUWffjw574uzs="
+              "value": "h1:fAn11r21QiUY2oAGwENWb5ummjhWwMcs2WzkbjDMh+k="
             }
           ]
         },
         {
           "type": "library",
           "name": "github.com/xtls/xray-core",
-          "version": "v1.260327.1-0.20261021115930-1b1647cd9ddf",
+          "version": "v1.260327.1-0.20261222153708-cb0b20ee851d",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:Eqz6sj4Up2NtymyVY2UtXNpHZqJGrMwKsXnGOySyUNI="
+              "value": "h1:fKiNm8MvviHMyYHbkBGort9bV0C5zzbIeDYP7h1Inaw="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "github.com/yosida95/uritemplate/v3",
+          "version": "v3.0.2",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:Ed3Oyj9yrmi9087+NczuL5BwkIc4wvTb5zIM+UJPGz4="
             }
           ]
         },
@@ -1665,22 +1742,11 @@
         {
           "type": "library",
           "name": "go.mongodb.org/mongo-driver/v2",
-          "version": "v2.9.2",
+          "version": "v2.11.0",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:OCAdjI37pC/SVxucz/9CM8zD4jCdegtsY5QcKzYFCgE="
-            }
-          ]
-        },
-        {
-          "type": "library",
-          "name": "go.uber.org/atomic",
-          "version": "v1.12.0",
-          "properties": [
-            {
-              "name": "sitekit:go:moduleSum",
-              "value": "h1:BvcXdFKuviU4fTL/f+SxdQ5qJX/Jix8pAkgdUcb3XOE="
+              "value": "h1:phnmiCQ98UlYgwhH+xKdK6db6LOnYo4zFDJ0hrfRtiw="
             }
           ]
         },
@@ -1698,44 +1764,55 @@
         {
           "type": "library",
           "name": "golang.org/x/crypto",
-          "version": "v0.59.0",
+          "version": "v0.62.0",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:xS2jhqYbzNrpvkWP2YTDf4TJwBy3ykR03i8vFDxEc7c="
+              "value": "h1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo="
             }
           ]
         },
         {
           "type": "library",
           "name": "golang.org/x/crypto/x509roots/fallback",
-          "version": "v0.0.0-20261020153306-9f2b28d4331a",
+          "version": "v0.0.0-20261216131220-24b868333c62",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:V5oicZXS0oqZx30gY/apgSVD7YvNBfrIOdcMnlelJY4="
+              "value": "h1:B4uNOdNxjmgq9+21mJkJ2a3t+w+nV0Sru45BTITwXCQ="
             }
           ]
         },
         {
           "type": "library",
           "name": "golang.org/x/exp",
-          "version": "v0.0.0-20261014143641-f0251eb4aa3e",
+          "version": "v0.0.0-20261216152054-b7a3c825e62f",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:HgI6W1OolKK6tcV74is+rl9SMT0njsHlp0TbQiGXI/A="
+              "value": "h1:W1l8t+UAbZeRk1IneM1rdnoaOxjQyluKn0N4esjr668="
             }
           ]
         },
         {
           "type": "library",
           "name": "golang.org/x/net",
-          "version": "v0.62.0",
+          "version": "v0.65.0",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:18ELalfM5+XNRwzM2nYqXsZQ9ByS1uhj2O/U7+5jqRY="
+              "value": "h1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "golang.org/x/oauth2",
+          "version": "v0.38.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:uW7XQbcu1eoiQS7uMJvLOjPMl04bTbmY1VeRPxvbspI="
             }
           ]
         },
@@ -1753,22 +1830,22 @@
         {
           "type": "library",
           "name": "golang.org/x/sys",
-          "version": "v0.50.0",
+          "version": "v0.51.0",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs="
+              "value": "h1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s="
             }
           ]
         },
         {
           "type": "library",
           "name": "golang.org/x/text",
-          "version": "v0.44.0",
+          "version": "v0.45.0",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:YItdp/mQNGnsmrgpcdA5yQ3bnRxCfo/Tj/iByGW9GGo="
+              "value": "h1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs="
             }
           ]
         },
@@ -1786,33 +1863,33 @@
         {
           "type": "library",
           "name": "golang.zx2c4.com/wireguard",
-          "version": "v0.0.0-20261006164505-2631ce99a06f",
+          "version": "v0.0.0-20261024220952-b3bc704ef0ee",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:gJI6OVshWW0mvGyTVmW8mJoaw2OM69wVCeZkwpX+Jdc="
+              "value": "h1:hByBPN/P/BVzJ591rJfvNhdoL94vmBtRbnVw77QJL20="
             }
           ]
         },
         {
           "type": "library",
           "name": "google.golang.org/genproto/googleapis/rpc",
-          "version": "v0.0.0-20261019180522-ce908d29299b",
+          "version": "v0.0.0-20261214173527-5f09e1c32006",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:6WNWHZk91dp4gZ25642OALkuG1UVNZbwENJD19DnB8k="
+              "value": "h1:nRxGKu/bucda0fwCwhBvJczVLFHRq7grKdRizz2j/r4="
             }
           ]
         },
         {
           "type": "library",
           "name": "google.golang.org/grpc",
-          "version": "v1.86.0-dev",
+          "version": "v1.87.0-dev",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:FLq7hcApuJeJ70J9+k0FvmXsNCwS8B2/MeAfYdy3GHY="
+              "value": "h1:/1h8fn9dbm64+8LYR8RiFCOppugb7T9wvDpYoCOwD/o="
             }
           ]
         },
@@ -1835,6 +1912,17 @@
             {
               "name": "sitekit:go:moduleSum",
               "value": "h1:bBRl1b0OH9s/DuPhuXpNl+VtCaJXFZ5/uEFST95x9zc="
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "gopkg.in/yaml.v2",
+          "version": "v2.4.0",
+          "properties": [
+            {
+              "name": "sitekit:go:moduleSum",
+              "value": "h1:D8xgwECY7CYvx+Y2n4sBz93Jn9JRvxdiyyo8CTfuKaY="
             }
           ]
         },
@@ -1896,11 +1984,11 @@
         {
           "type": "library",
           "name": "lukechampine.com/blake3",
-          "version": "v1.4.1",
+          "version": "v1.5.3",
           "properties": [
             {
               "name": "sitekit:go:moduleSum",
-              "value": "h1:I3Smz7gso8w4/TunLKec6K2fn+kyKtDxr/xcQEN84Wg="
+              "value": "h1:q4Ru9Zisjt/knP3KQYuk63VDPnREbSOA6cuL6UwrDlI="
             }
           ]
         }
@@ -1908,21 +1996,21 @@
       "externalReferences": [
         {
           "type": "build-meta",
-          "url": "https://raw.githubusercontent.com/mountdevhands/3x-ui-sitekit/v0.3.1/dependencies/verified/panel-buildinfo.txt",
+          "url": "urn:sha256:39008c90ce45e809b4367d1b3cf05831ff6681989cb9ecb97cc9138c94a951a9",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "67f973a9af618f8b2421f2cbad6c0d5d079b487234a5d922fe67062d9ccb0cf9"
+              "content": "39008c90ce45e809b4367d1b3cf05831ff6681989cb9ecb97cc9138c94a951a9"
             }
           ]
         },
         {
           "type": "build-meta",
-          "url": "https://raw.githubusercontent.com/mountdevhands/3x-ui-sitekit/v0.3.1/dependencies/panel/package-lock.json",
+          "url": "urn:sha256:730ac9a5370f374232ca761b689ffb83f3d1e05332016271b5a33b7dbd0fd988",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "5d3c9140812cd4d72fb4aa3ea721c193b824280cba26b8bac9e9f2f0ae0d0fd7"
+              "content": "730ac9a5370f374232ca761b689ffb83f3d1e05332016271b5a33b7dbd0fd988"
             }
           ]
         }

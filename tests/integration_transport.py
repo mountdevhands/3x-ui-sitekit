@@ -219,8 +219,8 @@ class Harness:
             "inbounds": [{"listen": "127.0.0.1", "port": proxy_port, "protocol": "socks",
                           "settings": {"auth": "noauth", "udp": False}}],
             "outbounds": [{"protocol": "vless", "settings": {
-                "vnext": [{"address": "127.0.0.1", "port": tls_port,
-                           "users": [{"id": CLIENT_ID, "encryption": "none"}]}]},
+                "address": "127.0.0.1", "port": tls_port,
+                "id": CLIENT_ID, "encryption": "none"},
                 "streamSettings": {"network": transport, "security": "tls",
                                    transport + "Settings": transport_settings,
                                    "tlsSettings": {"serverName": DOMAIN, "fingerprint": "chrome",

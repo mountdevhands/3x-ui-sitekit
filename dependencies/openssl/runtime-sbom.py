@@ -17,7 +17,7 @@ def component(kind, name, reference, digest, version=None):
     return item
 
 
-def build_info(name):
+def build_info(name, local):
     dependencies = Path(__file__).resolve().parents[1]
     inventories = {"3x-ui": ["verified/panel-buildinfo.txt", "panel/package-lock.json"],
                    "Xray": ["verified/xray-buildinfo.txt"],
@@ -27,7 +27,8 @@ def build_info(name):
     for relative in inventories.get(name, []):
         data = (dependencies / relative).read_bytes()
         references.append({"type": "build-meta",
-                           "url": "https://raw.githubusercontent.com/mountdevhands/3x-ui-sitekit/v0.3.1/dependencies/" + relative,
+                           "url": ("urn:sha256:" + hashlib.sha256(data).hexdigest() if local else
+                                   "https://raw.githubusercontent.com/mountdevhands/3x-ui-sitekit/v0.3.1/dependencies/" + relative),
                            "hashes": [{"alg": "SHA-256", "content": hashlib.sha256(data).hexdigest()}]})
         if relative.endswith("buildinfo.txt"):
             modules = []
@@ -47,11 +48,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--policy-candidate", action="store_true", help="Identify the local 20261223 Go build")
     args = parser.parse_args()
+    version = "0.4.0" if args.policy_candidate else "0.3.1"
     with args.runtime.open("rb") as stream:
         root = component("application", "3x-ui SiteKit runtime", "sitekit:runtime",
-                         hashlib.file_digest(stream, "sha256").hexdigest(), "0.3.1")
-    binaries = {"x-ui/x-ui": ("3x-ui", "3.11.0"), "x-ui/bin/xray-linux-amd64": ("Xray", "26.10.21")}
+                         hashlib.file_digest(stream, "sha256").hexdigest(), version)
+    binaries = {"x-ui/x-ui": ("3x-ui", "3.13.0" if args.policy_candidate else "3.11.0"), "x-ui/bin/xray-linux-amd64": ("Xray", "26.12.22" if args.policy_candidate else "26.10.21")}
     components = []
     with tarfile.open(args.runtime) as archive:
         for member in sorted(archive.getmembers(), key=lambda entry: entry.name):
@@ -71,7 +74,7 @@ def main():
             elif name.endswith(("/libcrypto.so.3", "/libssl.so.3")):
                 kind, name, version = "library", "OpenSSL " + Path(name).name, "3.5.10"
             item = component(kind, name, member.name, hashlib.sha256(raw).hexdigest(), version)
-            item.update(build_info(name))
+            item.update(build_info(name, args.policy_candidate))
             components.append(item)
     bom = {"bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1,
            "metadata": {"component": root}, "components": components,

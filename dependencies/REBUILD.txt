@@ -1,3 +1,98 @@
+SiteKit 0.4.0, local Linux amd64 candidate, 2026-12-23
+
+Baseline v0.3.2 at 5b9eb11f1cfddd4bd74e17a570e4677508d7918f.
+The packaging identifier v0.4.0 is reserved locally. No SiteKit tag
+or release was created. Build and install from the verified local files.
+
+Verified upstream inputs
+  https://github.com/MHSanaei/3x-ui/releases/tag/v3.13.0
+  https://codeload.github.com/MHSanaei/3x-ui/tar.gz/522ad1e4b1da642e3acb3c22af0e920b585ca5ce
+  33b2f7fe7aa14af8b8bcc3b5d3e553077a0a1953b3cd3764e3d00d462119a1ad  panel/v3.13.0.source.tar.gz
+  https://github.com/XTLS/Xray-core/releases/tag/v26.12.22
+  https://codeload.github.com/XTLS/Xray-core/tar.gz/cb0b20ee851d7fd68a903756b0c6ae3cd6486349
+  a55f21461fa9846cdd365be2664b1a575d72c1b0c9d5c0c386e799bda6cf99cd  xray/v26.12.22.source.tar.gz
+
+Tag targets, archive Git trees and published asset digests were checked.
+The panel commit was unsigned. GitHub marked the Xray commit verified.
+The upstream assets were inspected as inputs only. Their SHA-256 values
+are 7aa3b6126dc28e72605965e239cdb18fff87d065f555ac634694713b74ce3086
+(x-ui-linux-amd64.tar.gz) and
+70d9c5eaee8950b117c1a00ee118ae1e65d3bfd4217c7447a4b37b0cb9d7d34e
+(Xray-linux-64.zip). Both Xray executables contain Pion DTLS v3.1.5.
+Keep the panel module and frontend locks exactly as shipped. In Xray,
+go get github.com/pion/dtls/v3@v3.1.16 selects the same DTLS version
+as the panel and adds github.com/pion/transport/v5 v5.0.0. The resulting
+go.mod and go.sum are in dependencies/xray. See
+https://pkg.go.dev/vuln/GO-2026-7040 and https://pkg.go.dev/vuln/GO-2026-7069.
+This is a dependency version check. Reachability was not tested.
+Both builds use golang.org/x/net v0.65.0. The old Go 1.27.4 runtime
+remains blocked under https://go.dev/doc/devel/release#go1.27.minor
+and https://pkg.go.dev/vuln/GO-2026-7038.
+
+Tools for macOS arm64, SHA-256 of distribution archives
+  go1.27.5.darwin-arm64.tar.gz  https://go.dev/dl/
+  fc3e42ad253316ca380b8c79650e5949a2070035240bcba14020400eef19d2b0
+  zig-aarch64-macos-0.17.1.tar.xz  https://ziglang.org/download/
+  75f1bc7a1e9852f17ec9a0c1895f767c4ec56d46bc8a834920eece1d0359dd8d
+  node-v26.10.0-darwin-arm64.tar.gz, npm 11.19.1  https://nodejs.org/dist/v26.10.0/SHASUMS256.txt
+  751fdf7439f115d87ee2a8f3f18c065b6151852068e3e666ac60ac2996f75ac9
+  The .tar.xz variant of the same Node distribution has SHA-256
+  f222f7e85cc1d5a3d84786aa86836ec3d41c4dcdf59a40e4a9d719b6b0ae28af
+
+From the complete source ZIP root, verify all six source archives.
+Place the tools above on PATH. Use a fresh directory for this build.
+
+  sha256sum -c dependencies/SOURCE-ARCHIVES.sha256
+  src="$PWD"
+  work="$(mktemp -d)"
+  cd "$work"
+  mkdir panel xray bin
+  tar xzf "$src/dependencies/panel/v3.13.0.source.tar.gz" -C panel --strip-components=1
+  tar xzf "$src/dependencies/xray/v26.12.22.source.tar.gz" -C xray --strip-components=1
+  cmp "$src/dependencies/panel/package-lock.json" panel/frontend/package-lock.json
+  for app in panel xray; do cp "$src/dependencies/$app/go.mod" "$src/dependencies/$app/go.sum" "$app/"; done
+  export GOTOOLCHAIN=local GOENV=off GOSUMDB=sum.golang.org GOPROXY=https://proxy.golang.org
+  export GOOS=linux GOARCH=amd64 GOAMD64=v1 TZ=UTC LC_ALL=C
+  export CC="zig cc -target x86_64-linux-musl" CXX="zig c++ -target x86_64-linux-musl"
+  (cd panel && go mod download && go mod verify)
+  (cd xray && go mod download && go mod verify)
+  (cd panel/frontend && npm ci --ignore-scripts --no-audit --no-fund)
+  export GOPROXY=off
+  (cd panel/frontend && X_UI_VERSION=3.13.0 npm_config_offline=true npm run build)
+  (cd panel && CGO_ENABLED=1 go build -p 5 -trimpath -mod=readonly -buildvcs=false -ldflags="-s -w -buildid= -linkmode external -extldflags '-static -s'" -o "$work/bin/x-ui" .)
+  (cd xray && CGO_ENABLED=0 go build -p 5 -trimpath -mod=readonly -buildvcs=false -ldflags="-s -w -buildid= -X github.com/xtls/xray-core/core.build=cb0b20e" -o "$work/bin/xray-linux-amd64" ./main)
+  (cd bin && sha256sum x-ui xray-linux-amd64)
+
+  c086de1251ac1adc42468a8cb479014183b27f526e7c0da9dd2c455ff1c35b3b  x-ui
+  876922059bdc6fe72e29319607dcc00a9cfd0644ac1b1c5b00b96a562efaa516  xray-linux-amd64
+
+Run go version -m ./<binary> inside bin and remove trailing whitespace.
+Both source and binary scans used govulncheck v1.10.0 on 23 December
+(govulncheck -show verbose ./... in each tree and -mode=binary on each ELF).
+Frontend production check used npm audit --omit=dev. Results in verified/
+cover these exact inputs. Historical Python, TLS and system reports retain
+their original dates and scope. The notice index includes prior entries.
+
+Repack from the runtime distributed by v0.3.2, named
+3x-ui-sitekit-0.3.2-linux-amd64.tar.gz with SHA-256
+412fd80c36f6547017fee6e63f0197150a30425c162f75bd1c0228c993e6e288.
+Use CPython 3.14.4 and zlib 1.2.12. The script checks all three inputs.
+
+  python3 -B "$src/dependencies/repack-go-20261223.py" /path/to/3x-ui-sitekit-0.3.2-linux-amd64.tar.gz "$work/bin" "$work/runtime.tar.gz"
+  python3 -B "$src/dependencies/openssl/runtime-sbom.py" "$work/runtime.tar.gz" "$work/runtime.cdx.json" --policy-candidate
+  cmp "$work/runtime.cdx.json" "$src/dependencies/verified/runtime.cdx.json"
+
+New runtime SHA-256 798224d7b717e9638e6dc4d378cd4d7cc120183537c8fc92c6ef805ccd13310c.
+All 27 other file contents are unchanged, including both OpenSSL copies,
+Certbot, wheels, manifests and geo data. The SBOM uses build metadata URNs.
+Replacing the standalone alone leaves the runtime unchanged. The separate
+update-runtime action supports the managed v0.3.2 profile in docs/UPDATE.md.
+Older outbound settings are rewritten when the new panel migrates its DB.
+Restore a stopped pre-upgrade snapshot with its matching runtime for rollback.
+
+Historical TLS and baseline recipes follow. Earlier component pins, archive
+names and scan results below apply to those builds only.
+
 3x-ui SiteKit 0.3.1 TLS runtime
 
 The two private OpenSSL copies use the same pair of ELF objects. Source:

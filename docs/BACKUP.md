@@ -15,6 +15,7 @@ permissions and symbolic links. Certbot uses links between `live` and
 | Certificate lineage, private key, ACME account, configuration and hooks | `/etc/letsencrypt` |
 | Managed executables and libraries | `/opt/https-node` |
 | Unit files | `/etc/systemd/system/https-node-*.service` and `.timer` |
+| Runtime checkpoints and displaced data if present | `/root/https-node-checkpoints/runtime-*`, `/var/lib/.sitekit-restore-*` |
 
 Record the exact installer version, runtime SHA-256, Ubuntu package
 versions and service UID/GID. For a consistent copy, take a volume snapshot
