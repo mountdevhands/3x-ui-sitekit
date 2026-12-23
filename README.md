@@ -2,7 +2,7 @@
 
 English · [Русский](README.ru.md)
 
-> **Local build 0.4.0.** [Verify files and install on a clean host](docs/RELEASE-NOTES-0.4.0.md) · [Upgrade v0.3.2 or roll back](docs/UPDATE.md). Use GitHub download commands only after the v0.4.0 assets are published.
+> **SiteKit v0.4.0** [Verify files and install on a clean host](docs/RELEASE-NOTES-0.4.0.md) · [Upgrade v0.3.2 or roll back](docs/UPDATE.md)
 
 SiteKit installs 3x-ui and Xray on a dedicated VPS, configures nginx, TLS and
 VLESS over XHTTP or WebSocket, and creates a static website with procedurally
@@ -316,6 +316,10 @@ Open `http://127.0.0.1:8080/`. Serve only the `site` subdirectory; the private
 
 
 ## Maintenance
+
+For an existing standalone v0.3.2 node, [use the v0.4.0 upgrade procedure](docs/UPDATE.md).
+Keep a separate backup. The migration rewrites outbound settings once.
+Rollback restores the earlier database and both executables together.
 
 ```bash
 sudo python3 https-node.py status

@@ -2,7 +2,7 @@
 
 English · [Русский](CHANGELOG.ru.md)
 
-## 0.4.0 — pending release
+## 0.4.0
 
 - Add `update-runtime` and `rollback-runtime` for the managed standalone v0.3.2 profile. Keep the stopped SQLite data with the original panel and Xray.
 - Use 3x-ui v3.13.0 and Xray v26.12.22 with Go 1.27.5 and Pion DTLS v3.1.16.

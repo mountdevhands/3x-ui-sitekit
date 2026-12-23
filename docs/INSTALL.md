@@ -2,7 +2,7 @@
 
 English · [Русский](INSTALL.ru.md)
 
-> **Local build 0.4.0.** [Verify files and install on a clean host](RELEASE-NOTES-0.4.0.md) · [Upgrade v0.3.2 or roll back](UPDATE.md). Use GitHub download commands only after the v0.4.0 assets are published.
+> **SiteKit v0.4.0** [Verify files and install on a clean host](RELEASE-NOTES-0.4.0.md) · [Upgrade v0.3.2 or roll back](UPDATE.md)
 
 On a host with multiple public IPv4 addresses, ingress and egress can be chosen independently.
 

@@ -70,6 +70,9 @@ as the service account. Outbound settings are rewritten once.
 Check `status`, a zero `security-check` exit, HTTPS, panel access and
 a test client connection. Repeating the command verifies the installed
 runtime. The new runtime record is separate from the original node state.
+Check that the original access file, panel access mode, allowlist, ingress
+and egress settings, website and certificate are unchanged. Keep access
+files private. Do not refresh credentials as part of this check.
 
 ### 4. Roll back if needed
 
